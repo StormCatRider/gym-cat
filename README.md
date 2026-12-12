@@ -28,5 +28,6 @@ No internet permission, no accounts, no analytics, no ads, and `allowBackup=fals
 ## Docs
 - `docs/CODE_GUIDE.md`: layers, folder map, Kotlin cheat sheet, a "how do I…" table, and where each formula lives.
 - `docs/ASSETS_GUIDE.md`: exact file names for your cat images and meows.
+- `docs/PROJECT_MEMORY.md`: project memory (in Spanish): decisions, architecture, formulas, version history, build errors and their causes, lessons learned, and open items.
 - `THIRD_PARTY_NOTICES.md`: sources and licenses.
 - `CHANGELOG.md`.

@@ -1,6 +1,6 @@
 # Gym Cat — Code Guide (for a non-coder)
 
-This guide explains how the app is put together, where everything lives, and how to change common things. Every Kotlin file also starts with a **PLAIN-ENGLISH GUIDE** box.
+This guide explains how the app is put together, where everything lives, and how to change common things. For the project's history and decisions, see `PROJECT_MEMORY.md` (Spanish). Every Kotlin file also starts with a **PLAIN-ENGLISH GUIDE** box.
 
 ---
 
