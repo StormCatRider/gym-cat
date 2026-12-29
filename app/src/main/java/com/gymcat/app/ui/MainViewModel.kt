@@ -217,10 +217,26 @@ class MainViewModel(private val app: GymCatApp) : ViewModel() {
     fun moveExercise(order: Int, delta: Int) = viewModelScope.launch { active.value?.let { repo.moveExercise(it.id, order, delta) } }
     fun toggleSuperset(order: Int) = viewModelScope.launch { active.value?.let { repo.toggleSuperset(it.id, order) } }
 
+    /** Sets you changed on their own (hold the cat). The general weight doesn't overwrite them. */
+    private val ownSets = MutableStateFlow<Set<Long>>(emptySet())
+
+    /** Change made on the exercise: goes to the current set and the ones still to do. */
+    fun spreadChange(s: SetEntity, change: (SetEntity) -> SetEntity) = viewModelScope.launch { repo.spreadChange(s, ownSets.value, change) }
+    /** Change made on ONE set only. */
+    fun updateOneSet(s: SetEntity) { ownSets.value = ownSets.value + s.id; updateSet(s) }
+    /** First time with an exercise: save the weight for all its sets, then tick this one. */
+    fun completeWithWeight(s: SetEntity, lb: Double, nextIsSameSuperset: Boolean) = viewModelScope.launch {
+        repo.spreadChange(s, ownSets.value) { it.copy(lb = lb) }
+        completeSet(s, nextIsSameSuperset)
+    }
+    /** One answer to "how heavy did it feel?" for several sets. */
+    fun rateSets(ids: List<Long>, rpe: Double?) = viewModelScope.launch { dao.setRpe(ids, rpe) }
+
     /** Tick a set as done → start the rest timer, buzz, maybe meow. */
     fun completeSet(s: SetEntity, nextIsSameSuperset: Boolean) = viewModelScope.launch {
-        repo.updateSet(s.copy(done = !s.done))
-        if (!s.done) {
+        dao.setDone(s.id, !s.done)
+        if (s.done) WorkoutClock.skipRest()          // ticked by mistake → no rest either
+        else {
             app.feedback.buzz(); app.feedback.meow(chance = 0.15)
             if (!nextIsSameSuperset) WorkoutClock.startRest(s.restSec)
         }

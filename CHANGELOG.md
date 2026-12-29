@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0 — Dec 28 2026 (faster, cleaner workout screen)
+- **Type the weight and reps once:** they apply to the current set and the ones still to do. Done sets, sets you changed on their own, and drop sets keep theirs.
+- **One cat face per set:** tap = done, and the rest timer starts. Hold it to change only that set: weight, reps, type, RPE, note or delete.
+- **Drawings you can read:** start and end positions, big, on the open exercise, and smaller on the ones that follow. Tap a drawing to see it move, with how to do it.
+- **Only one exercise is open at a time.** When you finish it, the app asks once how heavy it felt (RPE; you can skip it) and opens the next one. In a superset it goes back and forth between the two.
+- **First time with an exercise:** ticking the first set asks for the weight and uses it for all.
+- The rest timer is a low bar at the bottom. Manual rest and Discard moved to the ⋮ menu.
+- **Fixed:** clock and battery icons were white on a light background when the phone was in dark mode; the plan title hid the day; un-ticking a set now also stops its rest; the rest timer no longer waits for a superset partner that has no sets left.
+- The database didn't change.
+
 ## 1.3.0 — Dec 28 2026 (new muscle map + timeline)
 - **New muscle map:** a real body drawing, man or woman (from your profile), front and back, instead of ovals. Free drawing under the MIT license (react-native-body-highlighter, by Hicham ELABBASSI). It still colors the same 18 muscles by this week's sets.
 - **Timeline:** when you finish a workout you can publish it with a phrase (or one of 7 ideas) and a photo. Edit or delete posts any time. You can also publish past workouts, cardio, stretching and classes from their detail screen. Open it from Progress.

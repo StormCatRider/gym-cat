@@ -17,6 +17,7 @@ import com.gymcat.app.core.calc.Badges
 import com.gymcat.app.core.calc.BadgeStats
 import com.gymcat.app.core.calc.BodyMath
 import com.gymcat.app.core.calc.CalorieMath
+import com.gymcat.app.core.calc.SetFlow
 import com.gymcat.app.core.calc.StreakMath
 import com.gymcat.app.core.calc.StrengthMath
 import com.gymcat.app.core.model.Exercise
@@ -295,6 +296,16 @@ class Repository(
     }
 
     suspend fun updateSet(s: SetEntity) = dao.updateSet(s)
+
+    /**
+     * "Type the weight once": applies [change] to this set and to the ones still to do
+     * (rules in core/calc/SetFlow.kt). own = ids of sets you changed on their own.
+     */
+    suspend fun spreadChange(s: SetEntity, own: Set<Long>, change: (SetEntity) -> SetEntity) = db.withTransaction {
+        val sets = dao.setsOfNow(s.workoutId).filter { it.exerciseOrder == s.exerciseOrder }
+        val ids = SetFlow.spreadTo(sets.map { SetFlow.S(it.id, it.done, it.type == SetType.WARMUP.name, it.type == SetType.DROP.name, it.id in own) }, s.id)
+        dao.updateSets(sets.filter { it.id in ids }.map(change))
+    }
     suspend fun deleteSet(s: SetEntity) {
         dao.deleteSet(s.id)
         renumber(s.workoutId, s.exerciseOrder)

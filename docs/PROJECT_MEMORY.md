@@ -1,7 +1,7 @@
 # Gym Cat — Memoria del proyecto
 
 > Registro detallado de cómo se planeó, construyó y corrigió Gym Cat: qué se decidió y por qué, cómo está hecha la app, qué errores aparecieron y cómo se resolvieron, y qué falta.
-> Última actualización: 28 de diciembre de 2026 · Versión del código: **1.3.0** (versionCode 11) · Rama `main`.
+> Última actualización: 28 de diciembre de 2026 · Versión del código: **1.4.0** (versionCode 12) · Rama `main`.
 
 ---
 
@@ -57,6 +57,7 @@ La mascota es un gato azul con delineado azul marino que aparece en pantallas cl
 | 28 dic | La v1.0.7 ya compila y funciona en el teléfono. Se agregan los **24 planes de 12 semanas** y los **dibujos de Everkinetic** → **v1.1.0**. |
 | 28 dic | Más imágenes (293 de 304), 12 planes especiales, 14 rutinas rápidas y 39 textos de ejercicios corregidos → **v1.2.0**. |
 | 28 dic | Mapa muscular nuevo (dibujo libre, licencia MIT) y línea de tiempo privada con frase y foto → **v1.3.0**. |
+| 28 dic | Registro más rápido: el peso se escribe una vez, un toque por serie y dibujos grandes → **v1.4.0**. Se aprobó con un boceto antes de programar. |
 
 ---
 
@@ -127,7 +128,7 @@ El usuario pidió que las preguntas fueran **seleccionables** (opción múltiple
 | Área | Qué hace |
 |---|---|
 | **Inicio** | Próximo entrenamiento del programa, último logro, puntos de la semana, racha. |
-| **Entrenar** | Tarjetas grandes por serie, temporizador de descanso con pitidos y vibración, calentamientos automáticos (50/70/85 %), calculadora de discos, superseries, notas. Cambios sobre la marcha (agregar, quitar, reordenar ejercicios). |
+| **Entrenar** | Un solo ejercicio abierto, con sus dibujos de inicio y final; peso y repeticiones se escriben una vez para todas las series; una carita de gato por serie (tocar = hecha, dejar presionado = cambiar solo esa); una pregunta de RPE por ejercicio; temporizador de descanso con pitidos y vibración, calentamientos automáticos (50/70/85 %), calculadora de discos, superseries, notas. Cambios sobre la marcha (agregar, quitar, reordenar ejercicios). |
 | **Terminar** | Calificación, notas, guardar cambios en la rutina, calorías, récords nuevos, insignias, tarjeta de imagen para compartir. |
 | **Rutinas** | Crear, copiar, editar (series, rango de repeticiones, descanso por ejercicio), compartir por archivo o QR. |
 | **Planes de 12 semanas** | 24 planes con bloques, semanas ligeras, pausa, resumen e insignia. Detalle en `docs/PLANS_12_WEEKS.md`. |
@@ -317,6 +318,7 @@ python3 tools/check_project.py && python3 tools/deep_check.py && python3 tools/t
 | **1.1.0** | 24 planes de 12 semanas, dibujos animados de Everkinetic (CC BY-SA 4.0), peso recalculado al cambiar de bloque, regreso al peso normal después de una semana ligera, 4 textos de ejercicios corregidos. |
 | **1.2.0** | Imágenes para 293 ejercicios de 4 fuentes abiertas, 12 planes especiales, 14 rutinas rápidas, 39 textos corregidos, minutos de cardio según el plan. |
 | **1.3.0** | Mapa muscular de hombre y mujer (react-native-body-highlighter, MIT), línea de tiempo privada (frase y foto por entrenamiento), tarjeta de motivación en Inicio, fotos de cámara derechas. Base de datos versión 2 (tabla `posts`). |
+| **1.4.0** | Pantalla de entrenamiento nueva (`WorkoutScreen.kt`, `WorkoutParts.kt`, reglas en `core/calc/SetFlow.kt`), iconos de la barra de estado según el modo de la app. La base de datos no cambió. |
 
 Detalle completo en `CHANGELOG.md`.
 
@@ -347,7 +349,7 @@ Detalle completo en `CHANGELOG.md`.
 ## 16. Pendientes
 
 **Para el siguiente build**
-- Construir la v1.3.0 en Android Studio y probar los planes, el mapa muscular y la línea de tiempo. Instalarla **encima** de la versión anterior (sin desinstalar) para probar que los datos se conservan en el teléfono (la v1.0.7 ya compila y funciona).
+- Construir la v1.4.0 en Android Studio y probar la pantalla de entrenamiento nueva (también en modo oscuro, con superseries y con letra grande), el mapa muscular y la línea de tiempo. Instalarla **encima** de la versión anterior (sin desinstalar) para probar que los datos se conservan en el teléfono (la v1.0.7 ya compila y funciona).
 - El repo no incluye `gradle-wrapper.jar`; Android Studio lo genera.
 
 **Contenido**

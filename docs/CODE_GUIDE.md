@@ -42,6 +42,7 @@ This guide explains how the app is put together, where everything lives, and how
 | `java/com/gymcat/app/MainActivity.kt` | Theme, lock screen, navigation map, bottom bar |
 | `core/model/Models.kt` | Lists of choices (muscles, equipment…) and the Exercise shape |
 | `core/calc/StrengthMath.kt` | 1RM (Epley, Brzycki), bodyweight load, volume, RPE suggestion, warm-ups, deload |
+| `core/calc/SetFlow.kt` | Live workout rules: which sets get a new weight, which exercise opens next |
 | `core/calc/PlateMath.kt` | Plate calculator |
 | `core/calc/CalorieMath.kt` | MET calories, set + rest split |
 | `core/calc/StreakMath.kt` | Weekly streak with earned freezes |
@@ -114,6 +115,7 @@ This guide explains how the app is put together, where everything lives, and how
 | Change the RPE suggestion | `core/calc/StrengthMath.kt` → `suggestNext` (then update the mirror test) |
 | Change warm-up percentages | `StrengthMath.warmups` (50/70/85 %) |
 | Change when a deload is suggested | `StrengthMath.shouldDeload` (6 weeks or 2 stalled lifts) |
+| Change the cat buttons or the drawings of the workout screen | `ui/components/WorkoutParts.kt` |
 | Change badge thresholds | `core/calc/Badges.kt` |
 | Change a program | `core/programs/Programs.kt` |
 | Change a 12-week plan | `core/programs/Plans12.kt` (see `docs/PLANS_12_WEEKS.md`) |

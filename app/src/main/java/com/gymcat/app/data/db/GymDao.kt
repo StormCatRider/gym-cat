@@ -38,6 +38,9 @@ interface GymDao {
     @Insert suspend fun insertSets(s: List<SetEntity>)
     @Update suspend fun updateSet(s: SetEntity)
     @Update suspend fun updateSets(s: List<SetEntity>)
+    // These two touch ONE column, so they can't undo a weight you changed a moment before.
+    @Query("UPDATE sets SET done = :done WHERE id = :id") suspend fun setDone(id: Long, done: Boolean)
+    @Query("UPDATE sets SET rpe = :rpe WHERE id IN (:ids)") suspend fun setRpe(ids: List<Long>, rpe: Double?)
     @Query("DELETE FROM sets WHERE id = :id") suspend fun deleteSet(id: Long)
     @Query("DELETE FROM sets WHERE workoutId = :wid") suspend fun deleteSetsOf(wid: Long)
     @Query("SELECT * FROM sets WHERE workoutId = :wid ORDER BY exerciseOrder, setIndex") fun setsOf(wid: Long): Flow<List<SetEntity>>

@@ -1,4 +1,4 @@
-# Third-party notices — Gym Cat 1.3.0
+# Third-party notices — Gym Cat 1.4.0
 
 ## Content
 - **Exercise names, how-to text, common mistakes, programs, ladders, badges:** written originally for Gym Cat (English and Spanish). Generic exercise names, like "bench press", are common terms. Programs are generic templates and don't copy branded plans.

@@ -41,6 +41,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -109,6 +111,13 @@ class MainActivity : FragmentActivity() {
                 if (ready != null && !(s.lockEnabled && s.pinHash.isNotBlank())) vm.locked.value = false
             }
             GymCatTheme(s.palette, s.themeMode) {
+              // Clock and battery icons: dark on a light app, light on a dark app (even if the phone uses the other mode).
+              val darkApp = GymColors.current.dark
+              SideEffect {
+                  WindowCompat.getInsetsController(window, window.decorView).apply {
+                      isAppearanceLightStatusBars = !darkApp; isAppearanceLightNavigationBars = !darkApp
+                  }
+              }
               Box(Modifier.fillMaxSize().background(GymColors.current.bg)) {
                 when {
                     ready == null -> Box(Modifier.fillMaxSize())

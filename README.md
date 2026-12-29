@@ -1,4 +1,4 @@
-# Gym Cat 🐱🏋️ — v1.3.0
+# Gym Cat 🐱🏋️ — v1.4.0
 
 Android workout tracker and companion to **Gym & Ñam**. Kotlin + Jetpack Compose, with the same tech stack and versions as Gym & Ñam. English and Spanish (it follows the phone's language).
 
@@ -8,10 +8,10 @@ Android workout tracker and companion to **Gym & Ñam**. Kotlin + Jetpack Compos
 3. Wait for sync, then **Run ▶** on a phone with Android 10 or newer.
 4. If it shows errors, copy the first red error lines and send them to me.
 
-> ⚠️ **1.2.0 and 1.3.0 have not been built in Android Studio yet** (1.0.7 builds and runs). Here, the code that changed passed the Kotlin compiler against stand-ins for Android, plus the checks in `tools/`. The first real build is yours.
+> ⚠️ **1.4.0 has not been built in Android Studio yet.** Here, the code that changed passed the Kotlin compiler against stand-ins for Android, plus the checks in `tools/`. The first real build is yours.
 
 ## What's inside
-- **Workouts:** free logging plus routines and programs; big set cards with − / +; prefill from last time; RPE suggestion; set types; RPE; notes; supersets; swap, skip and reorder exercises; automatic and manual rest timer; plate calculator (lb, or kg in Settings); Epley and Brzycki 1RM; automatic warm-ups; deload suggestion; missed-day prompt.
+- **Workouts:** free logging plus routines and programs; type the weight once for all the sets, then one tap per set; prefill from last time; RPE suggestion; set types; RPE; notes; supersets; swap, skip and reorder exercises; automatic and manual rest timer; plate calculator (lb, or kg in Settings); Epley and Brzycki 1RM; automatic warm-ups; deload suggestion; missed-day prompt.
 - **Library:** 304 exercises (176 strength, 72 calisthenics, 18 cardio, 30 stretches), each with muscles, equipment, an original how-to and common mistakes. You can add your own or copy and edit a built-in one. Favorites, search and filters.
 - **12-week plans:** 24 plans for women and men, by goal (strength, muscle, fat loss, fitness) and equipment (gym, dumbbells, body weight), with 3, 4 or 5 days a week by level. Week progress, full plan, filters and a final summary.
 - **Special plans:** 12 more plans of 12 weeks with one aim (glutes, V-shape, core, first pull-up, run 5K, kettlebell, bands, mobility…).

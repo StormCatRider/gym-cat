@@ -4,6 +4,7 @@
  Run (needs the Kotlin compiler, see tools/tests/run_plans_check.sh).
  lib.txt lines: id|mode|equipment|primary muscles|secondary muscles
 */
+import com.gymcat.app.core.calc.SetFlow
 import com.gymcat.app.core.model.*
 import com.gymcat.app.core.programs.*
 import java.io.File
@@ -114,6 +115,18 @@ fun main(args: Array<String>) {
     need(s.changes.single().let { it.before.toInt() == 133 && it.after == 152.0 }) { "summary change ${s.changes}" }
     need(s.weeklyVolume[0] == 1000.0 && s.weeklyVolume[10] == 960.0) { "weekly volume" }
     need(!PlanMath.earnsBadge(26, 36) && PlanMath.earnsBadge(27, 36)) { "badge" }
+    // Live workout rules (core/calc/SetFlow.kt)
+    fun x(id: Long, done: Boolean = false, warm: Boolean = false, drop: Boolean = false, own: Boolean = false) = SetFlow.S(id, done, warm, drop, own)
+    need(SetFlow.spreadTo(listOf(x(1, done = true), x(2), x(3), x(4)), 2) == setOf(2L, 3L, 4L)) { "spread: done sets stay" }
+    need(SetFlow.spreadTo(listOf(x(1), x(2, own = true), x(3, drop = true), x(4)), 1) == setOf(1L, 4L)) { "spread: own and drop stay" }
+    need(SetFlow.spreadTo(listOf(x(1, warm = true), x(2, warm = true), x(3)), 1) == setOf(1L)) { "spread: a warm-up changes alone" }
+    need(SetFlow.spreadTo(listOf(x(1, own = true), x(2)), 1) == setOf(1L, 2L)) { "spread: the current one always changes" }
+    need(SetFlow.current(listOf(x(1, done = true), x(2)))?.id == 2L && SetFlow.current(listOf(x(1, done = true)))?.id == 1L) { "current set" }
+    val plain = listOf(SetFlow.Ex(0, 0, 2), SetFlow.Ex(1, 0, 3), SetFlow.Ex(2, 0, 0))
+    need(SetFlow.afterSet(plain, 1) == 1 && SetFlow.afterExercise(plain, 0) == 1 && SetFlow.afterExercise(plain, 1) == 0) { "next exercise" }
+    need(SetFlow.afterExercise(listOf(SetFlow.Ex(0, 0, 1), SetFlow.Ex(1, 0, 0)), 0) == null) { "all done" }
+    val pair = listOf(SetFlow.Ex(0, 1, 2), SetFlow.Ex(1, 1, 2), SetFlow.Ex(2, 0, 3))
+    need(SetFlow.afterSet(pair, 0) == 1 && SetFlow.afterSet(pair, 1) == 0) { "superset alternates" }
     if (args.size > 1) for (id in args.drop(1)) Programs.byId(id)!!.let { q -> println("\n== ${q.nameEs} (${q.daysPerWeek} d)"); listOf(0, 4, 8).forEach { w ->
         q.days.subList(w * q.daysPerWeek, (w + 1) * q.daysPerWeek).forEach { d -> println("${d.nameEs} [${Plans12.minutes(d)} min]: " + d.items.joinToString { x -> "${x.exerciseId} ${x.sets}×" + (if (x.minutes > 0) "${x.minutes}min" else if (x.holdSec > 0) "${x.holdSec}s" else "${x.repMin}-${x.repMax}") + (if (x.superset > 0) "⇄${x.superset}" else "") }) } } }
     println(if (bad == 0) "ALL $checks PLAN CHECKS PASSED" else "$bad FAILED of $checks"); if (bad > 0) kotlin.system.exitProcess(1)
