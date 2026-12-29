@@ -58,6 +58,15 @@ interface GymDao {
               ORDER BY s.setIndex""")
     suspend fun lastSessionSets(exId: String): List<SetEntity>
 
+    // Same, but skipping light (deload) workouts, so next week starts from your real weight, not the easy one.
+    @Query("""SELECT s.* FROM sets s JOIN workouts w ON w.id = s.workoutId
+              WHERE w.endMs > 0 AND s.done = 1 AND s.exerciseId = :exId
+              AND w.id = (SELECT w2.id FROM workouts w2 JOIN sets s2 ON s2.workoutId = w2.id
+                          WHERE w2.endMs > 0 AND w2.deload = 0 AND s2.done = 1 AND s2.exerciseId = :exId
+                          ORDER BY w2.startMs DESC LIMIT 1)
+              ORDER BY s.setIndex""")
+    suspend fun lastFullSessionSets(exId: String): List<SetEntity>
+
     // ── Routines
     @Query("SELECT * FROM routines ORDER BY sortOrder, id") fun routines(): Flow<List<RoutineEntity>>
     @Query("SELECT * FROM routines WHERE id = :id") suspend fun routine(id: Long): RoutineEntity?
@@ -89,6 +98,7 @@ interface GymDao {
     // ── Programs, badges, ladders
     @Query("SELECT * FROM program_state WHERE active = 1 LIMIT 1") fun activeProgram(): Flow<ProgramStateEntity?>
     @Query("SELECT * FROM program_state WHERE active = 1 LIMIT 1") suspend fun activeProgramNow(): ProgramStateEntity?
+    @Query("SELECT * FROM program_state") fun programs(): Flow<List<ProgramStateEntity>>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertProgram(p: ProgramStateEntity)
     @Query("UPDATE program_state SET active = 0") suspend fun deactivatePrograms()
     @Query("SELECT * FROM badges ORDER BY date DESC") fun badges(): Flow<List<BadgeEntity>>

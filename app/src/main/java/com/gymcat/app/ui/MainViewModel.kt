@@ -78,6 +78,8 @@ class MainViewModel(private val app: GymCatApp) : ViewModel() {
     val routines: StateFlow<List<RoutineEntity>> = dao.routines().state(emptyList())
     val routineItems: StateFlow<Map<Long, List<RoutineItemEntity>>> = dao.allRoutineItems().map { l -> l.groupBy { it.routineId } }.state(emptyMap())
     val program = dao.activeProgram().state(null)
+    /** Every program you have started (to continue a plan or see its summary). */
+    val programs: StateFlow<List<com.gymcat.app.data.db.ProgramStateEntity>> = dao.programs().state(emptyList())
     val badges = dao.badges().state(emptyList())
     val ladders: StateFlow<Map<String, Int>> = dao.ladders().map { l -> l.associate { it.ladderId to it.step } }.state(emptyMap())
     val measures: StateFlow<List<MeasureEntity>> = dao.measures().state(emptyList())
@@ -142,6 +144,8 @@ class MainViewModel(private val app: GymCatApp) : ViewModel() {
     /** True when ≥ 6 weeks since last deload/program start, or ≥ 2 main lifts stalled. */
     val deloadSuggested: StateFlow<Boolean> = combine(doneSets, workouts, program, settings) { sets, w, prog, st ->
         if (today() < st.deloadSnoozeDay) return@combine false            // you tapped "Not now"
+        // 12-week plans already bring their own light weeks (4, 8 and 12).
+        if (prog != null && (Programs.byId(prog.programId)?.weeks ?: 0) > 0) return@combine false
         val byId = w.associateBy { it.id }
         val recentIds = w.filter { it.date >= today() - 42 }.map { it.id }.toSet()
         val stalled = sets.filter { it.workoutId in recentIds && it.type != SetType.WARMUP.name && ex(it.exerciseId)?.mode == LogMode.WEIGHT_REPS }
@@ -190,8 +194,9 @@ class MainViewModel(private val app: GymCatApp) : ViewModel() {
     fun startPlan(title: String, plan: List<PlanItem>, onStarted: () -> Unit) = viewModelScope.launch {
         afterStart(repo.startWorkout(title, plan)); onStarted()
     }
-    fun skipProgramDay() = viewModelScope.launch { repo.skipProgramDay() }
-    fun activateProgram(id: String) = viewModelScope.launch { repo.activateProgram(id) }
+    /** onPlanDone = called when the skipped day was the last one of a 12-week plan. */
+    fun skipProgramDay(onPlanDone: (String) -> Unit = {}) = viewModelScope.launch { repo.skipProgramDay()?.let(onPlanDone) }
+    fun activateProgram(id: String, restart: Boolean = false) = viewModelScope.launch { repo.activateProgram(id, restart) }
     fun stopProgram() = viewModelScope.launch { repo.stopProgram() }
 
     fun addExercise(exId: String) = viewModelScope.launch { active.value?.let { repo.addExercise(it.id, exId) } }

@@ -62,7 +62,8 @@ import com.gymcat.app.core.model.Muscle
 import com.gymcat.app.data.db.CustomExerciseEntity
 import com.gymcat.app.ui.Fmt
 import com.gymcat.app.ui.MainViewModel
-import com.gymcat.app.ui.components.CatArt
+import com.gymcat.app.ui.components.DrawingLoop
+import com.gymcat.app.ui.components.ExerciseArt
 import com.gymcat.app.ui.components.GCard
 import com.gymcat.app.ui.components.LineChart
 import com.gymcat.app.ui.components.Muted
@@ -130,7 +131,7 @@ fun LibraryScreen(vm: MainViewModel, nav: NavHostController) {
             items(list, key = { it.id }) { e ->
                 val fav = prefs[e.id]?.favorite == true
                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CatArt(e.catArt, e.emoji, 40.dp)
+                    ExerciseArt(e.id, e.catArt, e.emoji, 40.dp)
                     TextButton(onClick = {
                         if (picking) { vm.onPicked(e.id); nav.popBackStack() } else nav.navigate("exercise/${e.id}")
                     }, modifier = Modifier.weight(1f)) {
@@ -170,7 +171,7 @@ fun ExerciseDetailScreen(vm: MainViewModel, nav: NavHostController, id: String) 
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CatArt(e.catArt, e.emoji, 96.dp)
+            ExerciseArt(e.id, e.catArt, e.emoji, 96.dp)
             Column(Modifier.padding(start = 12.dp)) {
                 Text(e.name(es), fontWeight = FontWeight.Bold, fontSize = 22.sp, color = c.text)
                 Muted(typeName(e.type) + " · " + equipmentName(e.equipment))
@@ -183,6 +184,7 @@ fun ExerciseDetailScreen(vm: MainViewModel, nav: NavHostController, id: String) 
         }
         GCard {
             Text(stringResource(R.string.how_to), fontWeight = FontWeight.SemiBold, color = c.text)
+            DrawingLoop(e.id, Modifier.padding(vertical = 8.dp))        // moving drawing, when there is one
             Text(e.howTo(es), color = c.text)
             Spacer(Modifier.height(8.dp))
             Text("⚠️ " + stringResource(R.string.mistakes), fontWeight = FontWeight.SemiBold, color = c.text)

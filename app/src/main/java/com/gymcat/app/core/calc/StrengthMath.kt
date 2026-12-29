@@ -87,6 +87,18 @@ object StrengthMath {
         return roundTo(capped, incrementLb)
     }
 
+    // ───────────────────── 4b. New rep range, same effort ─────────────────────
+    // When a 12-week plan starts a new block the reps change, so last time's weight no longer fits.
+    //   new = e1RM / (1 + (rNew + RIRnew) / 30)      (same formula as above; unknown RPE counts as 8)
+    // Example: last 100 lb × 12 at RPE 8 (RIR 2) → e1RM = 100 × (1 + 14/30) = 146.7
+    //          now 8 reps at RPE 7.5 (RIR 2.5)   → 146.7 / (1 + 10.5/30) = 108.6 → 110 lb
+    // The change is capped at ±25 %.
+    fun convertLoad(lastLb: Double, lastReps: Int, lastRpe: Double?, newReps: Int, newRpe: Double?, incrementLb: Double): Double {
+        if (lastLb <= 0 || lastReps <= 0 || newReps <= 0) return lastLb
+        val raw = e1rmWithRpe(lastLb, lastReps, lastRpe ?: 8.0) / (1 + (newReps + (10 - (newRpe ?: 8.0))) / 30.0)
+        return roundTo(raw.coerceIn(lastLb * 0.75, lastLb * 1.25), incrementLb)
+    }
+
     // Rounds to the nearest plate step (halves round UP).
     // Example: roundTo(191.7, 5.0) = 190.0 ; roundTo(112.5, 5.0) = 115.0
     fun roundTo(x: Double, inc: Double): Double = if (inc <= 0) x else floor(x / inc + 0.5) * inc

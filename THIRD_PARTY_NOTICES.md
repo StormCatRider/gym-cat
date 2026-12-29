@@ -1,8 +1,9 @@
-# Third-party notices — Gym Cat 1.0.3
+# Third-party notices — Gym Cat 1.1.0
 
 ## Content
 - **Exercise names, how-to text, common mistakes, programs, ladders, badges:** written originally for Gym Cat (English and Spanish). Generic exercise names, like "bench press", are common terms. Programs are generic templates and don't copy branded plans.
-- **Images:** the app icon (cat on a weight plate) and the muscle map are original vector drawings. The 39 cat illustrations in `res/drawable-nodpi/` were made by the owner with ChatGPT from original prompts ("Gym Cat" original character), checked by eye for resemblance to existing characters, logos and text. No photos, videos or third-party artwork are bundled.
+- **Images:** the app icon (cat on a weight plate) and the muscle map are original vector drawings. The 39 cat illustrations in `res/drawable-nodpi/` were made by the owner with ChatGPT from original prompts ("Gym Cat" original character), checked by eye for resemblance to existing characters, logos and text. No photos or videos are bundled.
+- **Line drawings:** `res/drawable-nodpi/ek_*.webp` (186 pictures, 93 exercises) are adapted from [Everkinetic](https://github.com/everkinetic/data) by Greg Priday, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes: same canvas for both positions, resized, background removed, recolored, saved as WebP. The adapted pictures keep CC BY-SA 4.0. The credit shows under each moving drawing and in Settings → About. See `docs/DRAWINGS_LICENSE.md`.
 - **Sounds:** beeps come from Android's built-in `ToneGenerator`. Meows are owner-supplied. No bundled audio.
 - **Fonts:** system fonts only.
 
@@ -10,6 +11,7 @@
 - MET values: Ainsworth BE et al., *2011 Compendium of Physical Activities* (same edition Gym & Ñam uses). Values not in the Compendium are marked as estimates in `tools/exercises/build_exercises.py`.
 - Push-up share of body weight: Ebben WP et al. (2011), "Kinetic analysis of several variations of push-ups", ISBS Conference Proceedings.
 - U.S. Navy circumference body-fat equations: Hodgdon JA & Beckett MB (1984), Naval Health Research Center; DoD Instruction 1308.3.
+- 12-week plans: sources in `docs/PLANS_12_WEEKS.md` (ACSM 2026 position stand; Roberts et al. 2020; Refalo et al. 2025).
 - 1RM equations: Epley (1985); Brzycki (1993).
 
 ## Names and trademarks

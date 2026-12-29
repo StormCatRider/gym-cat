@@ -96,6 +96,14 @@ fun FinishScreen(vm: MainViewModel, nav: NavHostController) {
             StatBox(stringResource(R.string.sets), result.setsDone.toString(), Modifier.weight(1f))
             StatBox(stringResource(R.string.calories), Fmt.kcal(result.kcal), Modifier.weight(1f))
         }
+        // Last day of a 12-week plan
+        result.planDone?.let { id ->
+            GCard {
+                Text("🏁 " + stringResource(R.string.plan_done_title), fontWeight = FontWeight.Bold, fontSize = 18.sp, color = c.text)
+                Muted(stringResource(R.string.plan_done_body))
+                Button(onClick = { nav.navigate("planSummary/$id") }, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.plan_summary)) }
+            }
+        }
         result.proteinG?.let { GCard { Text("🥚 " + stringResource(R.string.protein_today, it.toInt()), color = c.text) } }
 
         if (result.prs.isNotEmpty()) GCard {

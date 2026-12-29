@@ -1,7 +1,8 @@
 /*
 ╔══════════════════════════════════════════════════════════════════╗
 ║ PLAIN-ENGLISH GUIDE — core/programs/Programs.kt                    ║
-║ Built-in training plans and calisthenics skill ladders.            ║
+║ Simple built-in programs and calisthenics skill ladders.           ║
+║ (The 24 twelve-week plans are in Plans12.kt.)                      ║
 ║ All plans are ORIGINAL generic templates (not copies of branded    ║
 ║ programs). Exercise ids match assets/exercises.json.               ║
 ║                                                                    ║
@@ -11,8 +12,6 @@
 ╚══════════════════════════════════════════════════════════════════╝
 */
 package com.gymcat.app.core.programs
-
-import com.gymcat.app.core.model.EquipmentAccess
 
 data class TemplateItem(
     val exerciseId: String,
@@ -24,9 +23,13 @@ data class TemplateItem(
     val warmups: Boolean = false,
     val holdSec: Int = 0,          // for planks and stretches
     val minutes: Int = 0,          // for cardio
+    val superset: Int = 0,         // same number = alternated together (0 = alone)
 )
 
-data class ProgramDay(val nameEn: String, val nameEs: String, val items: List<TemplateItem>)
+/** light = easy week: the app starts it with half the sets and 90 % of the weight. */
+data class ProgramDay(val nameEn: String, val nameEs: String, val items: List<TemplateItem>, val light: Boolean = false) {
+    fun name(es: Boolean) = if (es) nameEs else nameEn
+}
 
 data class Program(
     val id: String,
@@ -34,6 +37,7 @@ data class Program(
     val descEn: String, val descEs: String,
     val daysPerWeek: Int,
     val days: List<ProgramDay>,
+    val weeks: Int = 0,            // 12 = has an end (Plans12.kt); 0 = repeats forever
 ) {
     fun name(es: Boolean) = if (es) nameEs else nameEn
     fun desc(es: Boolean) = if (es) descEs else descEn
@@ -145,15 +149,8 @@ object Programs {
         ),
     )
 
-    fun byId(id: String?) = all.firstOrNull { it.id == id }
-
-    /** Onboarding picks a program from the equipment you have and your goal. */
-    fun suggest(access: EquipmentAccess, cardioFocus: Boolean): Program = when {
-        cardioFocus -> byId("cardio_stretch")!!
-        access == EquipmentAccess.FULL_GYM -> byId("beginner_full_body")!!
-        access == EquipmentAccess.HOME_DUMBBELLS -> byId("dumbbell_full_body")!!
-        else -> byId("calisthenics")!!
-    }
+    /** Finds a simple program or a 12-week plan. */
+    fun byId(id: String?): Program? = all.firstOrNull { it.id == id } ?: Plans12.byId(id)
 
     // ── Skill ladders. Target to move up = all working sets reach the reps (or seconds).
     val ladders: List<Ladder> = listOf(

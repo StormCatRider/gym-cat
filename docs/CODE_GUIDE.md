@@ -48,7 +48,11 @@ This guide explains how the app is put together, where everything lives, and how
 | `core/calc/BodyMath.kt` | Navy body fat; lb↔kg, mi↔km, in↔cm |
 | `core/calc/GeoMath.kt` | GPS distance, pace, mile splits, route drawing |
 | `core/calc/Badges.kt` | Badge list and rules |
-| `core/programs/Programs.kt` | 4 built-in programs + 7 skill ladders |
+| `core/programs/Programs.kt` | 4 simple programs + 7 skill ladders |
+| `core/programs/Plans12.kt` | The 24 twelve-week plans |
+| `core/programs/PlanMath.kt` | Numbers of the 12-week summary |
+| `core/model/Drawings.kt` | Which line drawing each exercise uses |
+| `ui/screens/PlansScreen.kt` | Plans: list with filters, whole plan, summary |
 | `core/csv/Csv.kt` | CSV read/write + date conversion |
 | `data/db/` | Tables (`Entities.kt`), questions (`GymDao.kt`), database file (`GymDatabase.kt`) |
 | `data/Repository.kt` | Start/finish workouts, records, badges, ladders, cardio, classes |
@@ -110,6 +114,7 @@ This guide explains how the app is put together, where everything lives, and how
 | Change when a deload is suggested | `StrengthMath.shouldDeload` (6 weeks or 2 stalled lifts) |
 | Change badge thresholds | `core/calc/Badges.kt` |
 | Change a program | `core/programs/Programs.kt` |
+| Change a 12-week plan | `core/programs/Plans12.kt` (see `docs/PLANS_12_WEEKS.md`) |
 | Change a ladder target | `Programs.ladders` (sets × reps or seconds per step) |
 | Change how many freezes you can save | `StreakMath.MAX_FREEZES` |
 | Check everything after edits | `python3 tools/check_project.py && python3 tools/deep_check.py && python3 tools/tests/mirror_tests.py` |

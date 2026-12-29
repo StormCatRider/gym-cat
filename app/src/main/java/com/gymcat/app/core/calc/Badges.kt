@@ -27,6 +27,7 @@ data class BadgeStats(
     val maxPlankSec: Int,
     val totalMiles: Double,
     val longestRunMi: Double,
+    val plansDone: Int = 0,       // 12-week plans finished with at least 75 % of the days
 )
 
 object Badges {
@@ -49,6 +50,7 @@ object Badges {
         add(BadgeDef("pushups_20", "🙌", "20 push-ups in a set", "20 lagartijas seguidas"))
         add(BadgeDef("plank_60", "🧱", "1-minute plank", "Plancha de 1 minuto"))
         add(BadgeDef("first_5k", "🏃", "First 5K (3.1 mi)", "Primer 5K (3.1 mi)"))
+        add(BadgeDef("plan_12", "🗓️", "12-week plan done", "Plan de 12 semanas completo"))
         mileSteps.forEach { add(BadgeDef("miles_$it", "🛣️", "$it total miles", "$it millas en total")) }
     }
 
@@ -70,6 +72,7 @@ object Badges {
         if (s.maxPushupsOneSet >= 20) out += "pushups_20"
         if (s.maxPlankSec >= 60) out += "plank_60"
         if (s.longestRunMi >= 3.1) out += "first_5k"
+        if (s.plansDone >= 1) out += "plan_12"
         mileSteps.filter { s.totalMiles >= it }.forEach { out += "miles_$it" }
         return out
     }

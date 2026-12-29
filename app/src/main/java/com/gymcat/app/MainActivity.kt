@@ -68,6 +68,9 @@ import com.gymcat.app.ui.screens.HomeScreen
 import com.gymcat.app.ui.screens.LibraryScreen
 import com.gymcat.app.ui.screens.LockScreen
 import com.gymcat.app.ui.screens.OnboardingScreen
+import com.gymcat.app.ui.screens.PlanDetailScreen
+import com.gymcat.app.ui.screens.PlanSummaryScreen
+import com.gymcat.app.ui.screens.PlansScreen
 import com.gymcat.app.ui.screens.PrivacyScreen
 import com.gymcat.app.ui.screens.ProgressScreen
 import com.gymcat.app.ui.screens.QrScanScreen
@@ -208,6 +211,9 @@ fun AppRoot(vm: MainViewModel, shared: String?, startNext: Boolean, onStartHandl
             composable("history") { HistoryScreen(vm, nav) }
             composable("workoutDetail/{id}") { WorkoutDetailScreen(vm, nav, it.arguments?.getString("id")?.toLongOrNull() ?: 0) }
             composable("qr/{rid}") { QrShowScreen(vm, nav, it.arguments?.getString("rid")?.toLongOrNull() ?: 0) }
+            composable("plans") { PlansScreen(vm, nav) }
+            composable("plan/{id}") { PlanDetailScreen(vm, nav, it.arguments?.getString("id") ?: "") }
+            composable("planSummary/{id}") { PlanSummaryScreen(vm, nav, it.arguments?.getString("id") ?: "") }
             composable("scan") { QrScanScreen(vm, nav) }
         }
     }

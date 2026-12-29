@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.gymcat.app.R
 import com.gymcat.app.core.calc.Badges
+import com.gymcat.app.core.programs.Plans12
 import com.gymcat.app.core.programs.Programs
 import com.gymcat.app.ui.MainViewModel
 import com.gymcat.app.ui.components.Cat
@@ -97,7 +98,7 @@ fun HomeScreen(vm: MainViewModel, nav: NavHostController) {
             Muted(stringResource(R.string.missed_day_body))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                 Button(onClick = { vm.startProgramDay { nav.navigate("workout") } }) { Text(stringResource(R.string.do_it_now)) }
-                OutlinedButton(onClick = { vm.skipProgramDay() }) { Text(stringResource(R.string.skip_it)) }
+                OutlinedButton(onClick = { vm.skipProgramDay { id -> nav.navigate("planSummary/$id") } }) { Text(stringResource(R.string.skip_it)) }
             }
         }
 
@@ -129,16 +130,17 @@ fun HomeScreen(vm: MainViewModel, nav: NavHostController) {
                 prog != null -> {
                     val day = prog.days[program!!.nextDay % prog.days.size]
                     Text(prog.name(es), fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = c.text)
-                    Muted(if (es) day.nameEs else day.nameEn)
+                    // 12-week plans: week, block and progress bar; the day's name without the week.
+                    if (prog.weeks > 0) {
+                        PlanProgress(prog, program!!.nextDay)
+                        Text(day.name(es).substringAfter(" · "), fontWeight = FontWeight.Medium, color = c.text)
+                        Muted(stringResource(R.string.about_minutes, Plans12.minutes(day)) + if (day.light) " · " + stringResource(R.string.light_week) else "")
+                    } else Muted(day.name(es))
                     Spacer(Modifier.height(4.dp))
-                    day.items.take(5).forEach { item ->
-                        val name = if (item.exerciseId.startsWith("ladder:"))
-                            Programs.ladder(item.exerciseId.removePrefix("ladder:"))?.name(es) ?: item.exerciseId
-                        else vm.exName(item.exerciseId)
-                        Muted("• $name")
-                    }
+                    day.items.take(if (prog.weeks > 0) 9 else 5).forEach { item -> Muted("• " + itemName(vm, item)) }
                     Button(onClick = { vm.startProgramDay { nav.navigate("workout") } }, enabled = active == null,
                         modifier = Modifier.padding(top = 8.dp).fillMaxWidth()) { Text(stringResource(R.string.start)) }
+                    if (prog.weeks > 0) TextButton(onClick = { nav.navigate("plan/${prog.id}") }) { Text(stringResource(R.string.see_plan)) }
                 }
                 routines.isNotEmpty() -> {
                     val r = routines.first()

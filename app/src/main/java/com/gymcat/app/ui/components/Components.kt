@@ -5,6 +5,9 @@
 ║  • GCard        — rounded 28 dp card (Gym & Ñam family look)        ║
 ║  • CatArt       — shows a Gym Cat drawing if you added it, else an  ║
 ║                   emoji (so the app works before images exist)      ║
+║  • ExerciseArt  — picture of an exercise: cat, else line drawing,   ║
+║                   else emoji                                        ║
+║  • DrawingLoop  — the drawing "moving" between its two positions    ║
 ║  • Stepper      — big  −  value  +  control for weights and reps    ║
 ║  • LineChart / BarChart — simple charts drawn by hand (no library) ║
 ║  • RouteView    — draws a GPS route line (offline, no map)         ║
@@ -77,6 +80,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDecoration
 import com.gymcat.app.R
+import com.gymcat.app.core.model.Drawings
 import com.gymcat.app.ui.Fmt
 import com.gymcat.app.ui.theme.CardShape
 import com.gymcat.app.ui.theme.GymColors
@@ -132,6 +136,46 @@ fun CatArt(name: String?, fallback: String, size: Dp, modifier: Modifier = Modif
         } else Image(painterResource(id), contentDescription = null, modifier = modifier.size(size))
     } else Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Text(fallback, fontSize = (size.value * 0.55f).sp)
+    }
+}
+
+/**
+ * Small picture of an exercise. Order: Gym Cat drawing → Everkinetic line drawing → emoji.
+ * The line drawing sits on a light tile because its lines are dark.
+ */
+@SuppressLint("DiscouragedApi")
+@Composable
+fun ExerciseArt(exerciseId: String?, catArt: String?, emoji: String, size: Dp, modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    val drawing = if (catArt == null) Drawings.of(exerciseId) else null
+    val id = if (drawing == null) 0 else ctx.resources.getIdentifier(drawing + "_b", "drawable", ctx.packageName)
+    if (id == 0) CatArt(catArt, emoji, size, modifier)
+    else Box(modifier.size(size).clip(RoundedCornerShape(size * 0.22f)).background(CatTileLight).padding(size * 0.04f)) {
+        Image(painterResource(id), contentDescription = null, modifier = Modifier.fillMaxSize())
+    }
+}
+
+/**
+ * How-to drawing that alternates start ↔ end every 1.1 seconds, like a very short video.
+ * Tap it to pause. Shows nothing when the exercise has no drawing.
+ * The credit line is required by the license (CC BY-SA 4.0).
+ */
+@SuppressLint("DiscouragedApi")
+@Composable
+fun DrawingLoop(exerciseId: String, modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    val name = Drawings.of(exerciseId) ?: return
+    val start = ctx.resources.getIdentifier(name + "_a", "drawable", ctx.packageName)
+    val end = ctx.resources.getIdentifier(name + "_b", "drawable", ctx.packageName)
+    if (start == 0 || end == 0) return
+    var second by remember(name) { mutableStateOf(false) }
+    var playing by remember(name) { mutableStateOf(true) }
+    LaunchedEffect(name, playing) { while (playing) { kotlinx.coroutines.delay(1100); second = !second } }
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(260.dp).clip(RoundedCornerShape(28.dp)).background(CatTileLight).clickable { playing = !playing }.padding(10.dp)) {
+            Image(painterResource(if (second) end else start), contentDescription = stringResource(R.string.how_to), modifier = Modifier.fillMaxSize())
+        }
+        Muted((if (playing) "⏸ " else "▶ ") + stringResource(R.string.drawing_credit, Drawings.CREDIT), Modifier.padding(top = 4.dp), size = 11)
     }
 }
 

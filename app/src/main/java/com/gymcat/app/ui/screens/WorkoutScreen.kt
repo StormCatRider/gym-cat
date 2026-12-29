@@ -23,6 +23,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,6 +93,7 @@ import com.gymcat.app.ui.Fmt
 import com.gymcat.app.ui.MainViewModel
 import com.gymcat.app.ui.components.Cat
 import com.gymcat.app.ui.components.CatArt
+import com.gymcat.app.ui.components.ExerciseArt
 import com.gymcat.app.ui.components.GCard
 import com.gymcat.app.ui.components.Muted
 import com.gymcat.app.ui.components.NumberDialog
@@ -219,7 +221,7 @@ private fun ExerciseBlock(vm: MainViewModel, nav: NavHostController, order: Int,
     val inc = if (s.metric) BodyMath.kgToLb(2.5) else 5.0
 
     // Last session + RPE suggestion
-    val last by produceState(emptyList<SetEntity>(), first.exerciseId) { value = vm.repo.dao.lastSessionSets(first.exerciseId) }
+    val last by produceState(emptyList<SetEntity>(), first.exerciseId) { value = vm.repo.lastSets(first.exerciseId) }
     val lastTop = last.filter { it.type != SetType.WARMUP.name }.maxByOrNull { StrengthMath.epley(it.lb, it.reps) }
     val suggestion = if (e?.mode == LogMode.WEIGHT_REPS && lastTop != null)
         StrengthMath.suggestNext(lastTop.lb, lastTop.reps, lastTop.rpe, first.targetMax.takeIf { it > 0 } ?: lastTop.reps, first.targetRpe, inc)
@@ -227,7 +229,8 @@ private fun ExerciseBlock(vm: MainViewModel, nav: NavHostController, order: Int,
 
     GCard(Modifier.animateContentSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CatArt(e?.catArt, e?.emoji ?: "🏋️", 40.dp)
+            // Tap the picture to see how to do it.
+            ExerciseArt(first.exerciseId, e?.catArt, e?.emoji ?: "🏋️", 44.dp, Modifier.clickable { nav.navigate("exercise/${first.exerciseId}") })
             Column(Modifier.weight(1f).padding(start = 8.dp)) {
                 Text(e?.name(es) ?: first.exerciseId, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = c.text,
                     modifier = Modifier.padding(bottom = 2.dp))

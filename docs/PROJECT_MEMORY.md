@@ -1,7 +1,7 @@
 # Gym Cat — Memoria del proyecto
 
 > Registro detallado de cómo se planeó, construyó y corrigió Gym Cat: qué se decidió y por qué, cómo está hecha la app, qué errores aparecieron y cómo se resolvieron, y qué falta.
-> Última actualización: 12 de diciembre de 2026 · Versión del código: **1.0.7** (versionCode 8) · Rama `main`.
+> Última actualización: 28 de diciembre de 2026 · Versión del código: **1.1.0** (versionCode 9) · Rama `main`.
 
 ---
 
@@ -54,6 +54,7 @@ La mascota es un gato azul con delineado azul marino que aparece en pantallas cl
 | 7 nov | Primer build en Android Studio: errores de versión → **v1.0.4**; errores de compilación → **v1.0.5**. |
 | 7 nov | Primera prueba en el teléfono: textos ilegibles en el primer arranque; se agregó selector de idioma y unidades → **v1.0.6**. Se permitió escribir números en todos los controles − / + → **v1.0.7**. |
 | 12 dic | Esta memoria. |
+| 28 dic | La v1.0.7 ya compila y funciona en el teléfono. Se agregan los **24 planes de 12 semanas** y los **dibujos de Everkinetic** → **v1.1.0**. |
 
 ---
 
@@ -84,6 +85,14 @@ El usuario pidió que las preguntas fueran **seleccionables** (opción múltiple
 **Biblioteca**
 - Biblioteca grande "**pero también agrega ejercicios de calistenia**" → 304 ejercicios con textos originales en inglés y español.
 - Organizada de todas las formas (músculo, equipo, tipo) + mapa corporal frontal/trasero.
+
+**Planes de 12 semanas (v1.1.0)**
+- Planes totalmente distintos por sexo. Mujer: glúteo, femoral y abdomen. Hombre: pecho, hombro, espalda y brazos.
+- 24 planes (sexo × 4 objetivos × 3 equipos); el nivel solo ajusta días y series.
+- 3 bloques de 4 semanas; sesiones de 30 a 45 min.
+- La app muestra avance, plan completo, filtros con recomendación y resumen final.
+- Dibujos: Everkinetic donde coincide el movimiento; los gatos se conservan; sin imagen queda el emoji y el texto.
+- El avance se guarda como "qué sesión sigue" en `program_state`, sin cambiar la base de datos. El nivel va en el id del plan (`w12_f_muscle_gym_1`), así que ese formato no se debe cambiar.
 
 **Récords y motivación**
 - Racha semanal "de 3 pero con 1 congelador por semana" → se implementó como **congeladores ganados** (máximo 2). Las semanas empiezan en **lunes**.
@@ -119,7 +128,8 @@ El usuario pidió que las preguntas fueran **seleccionables** (opción múltiple
 | **Entrenar** | Tarjetas grandes por serie, temporizador de descanso con pitidos y vibración, calentamientos automáticos (50/70/85 %), calculadora de discos, superseries, notas. Cambios sobre la marcha (agregar, quitar, reordenar ejercicios). |
 | **Terminar** | Calificación, notas, guardar cambios en la rutina, calorías, récords nuevos, insignias, tarjeta de imagen para compartir. |
 | **Rutinas** | Crear, copiar, editar (series, rango de repeticiones, descanso por ejercicio), compartir por archivo o QR. |
-| **Programas** | 4 programas incluidos con progresión, días saltados y sugerencia de descarga. |
+| **Planes de 12 semanas** | 24 planes con bloques, semanas ligeras, pausa, resumen e insignia. Detalle en `docs/PLANS_12_WEEKS.md`. |
+| **Programas** | 4 programas sencillos incluidos con progresión, días saltados y sugerencia de descarga. |
 | **Calistenia** | 7 escaleras: lagartija, dominada, sentadilla → pistol, abdomen, parada de manos, fondos y muscle-up. |
 | **Biblioteca** | 304 ejercicios EN/ES, filtros, mapa muscular, ejercicios propios, descanso propio por ejercicio, historial por ejercicio. |
 | **Cardio** | Manual, cronómetro, intervalos y GPS (distancia, ritmo, parciales por milla, línea de ruta). |
@@ -302,6 +312,7 @@ python3 tools/check_project.py && python3 tools/deep_check.py && python3 tools/t
 | **1.0.5** | Guava para CameraX; nombres de músculos fuera de `joinToString`; anotación fuera de `by lazy`. |
 | **1.0.6** | Fondo propio en todas las pantallas (texto ilegible en modo oscuro), margen de barras del sistema, textos centrados, selector de idioma y de unidades en el primer arranque y en Ajustes. |
 | **1.0.7** | Todos los controles − / + permiten tocar el número y escribirlo; tiempos como `1:30` o segundos; recordatorio como `18:30`. |
+| **1.1.0** | 24 planes de 12 semanas, dibujos animados de Everkinetic (CC BY-SA 4.0), peso recalculado al cambiar de bloque, regreso al peso normal después de una semana ligera, 4 textos de ejercicios corregidos. |
 
 Detalle completo en `CHANGELOG.md`.
 
@@ -332,12 +343,14 @@ Detalle completo en `CHANGELOG.md`.
 ## 16. Pendientes
 
 **Para el siguiente build**
-- Seguir el primer build en Android Studio hasta que compile y corra completo (puede haber más errores; la v1.0.7 aún no se ha compilado).
+- Construir la v1.1.0 en Android Studio y probar los planes en el teléfono (la v1.0.7 ya compila y funciona).
 - El repo no incluye `gradle-wrapper.jar`; Android Studio lo genera.
 
 **Contenido**
 - Agregar los maullidos `meow_1` … `meow_9` en `app/src/main/res/raw/`.
 - Opcional: usar el ícono de ChatGPT (#09) en lugar del vector.
+
+- Gatos con dos posturas para los ejercicios de los planes que no tienen dibujo.
 
 **Calidad**
 - Pasada de comentarios (hay menos que en Gym & Ñam).

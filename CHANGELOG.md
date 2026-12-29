@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 — Dec 28 2026 (12-week plans + drawings)
+- **24 twelve-week plans:** women / men × strength, muscle, fat loss, fitness × gym, dumbbells, body weight. Level sets the days (3, 4 or 5) and sets. Three 4-week blocks, a light week at the end of each, 30–45 min days. See `docs/PLANS_12_WEEKS.md`.
+- **In the app:** filters with a suggested plan, the whole plan before you start, week and block on Home and Routines, pause and continue where you were, a summary (days, weight per week, first day against now) and a new badge for doing at least 75 % of the days.
+- **First questions:** now suggest the 12-week plan that fits your answers. The 4 simple programs are still there.
+- **Weights:** when a block changes the reps, the starting weight is recalculated. After any light workout, the next one starts from your last normal weight (before, it kept the light one).
+- **Drawings:** 93 exercises show a moving two-step drawing (Everkinetic, CC BY-SA 4.0). In a workout, tap the picture to see how it's done.
+- Fixed four how-to texts that described a different version: dumbbell floor press, dumbbell pullover, dumbbell hip thrust and HIIT.
+- The database didn't change: your data and backups work as before.
+- Checks: `tools/tests/run_plans_check.sh` compiles `core/` with the real Kotlin compiler and tests all 72 versions of the plans.
+
 ## 1.0.7 — Nov 7 2026 (type any number)
 - Every − value + control now lets you **tap the number and type it** (underlined = tappable): onboarding days, height, weight; Settings profile, weekly goal, rest times, reminder time; routine sets, reps, minutes, seconds, rest; cardio intervals; stretch seconds; per-exercise rest; plate calculator target. (Workout set cards already worked this way.)
 - Typed values follow the units shown (kg/cm when metric) and are kept inside the same limits as the buttons.

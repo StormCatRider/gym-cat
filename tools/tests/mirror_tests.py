@@ -199,6 +199,15 @@ passed += 1
 check("26 cat drawings", sum(1 for e in ex if e["catArt"]), 26)
 check("calisthenics count", sum(1 for e in ex if e["type"] == "CALISTHENICS") >= 60, True)
 
+# ── Weight for a new rep range (StrengthMath.convertLoad): 100×12 @8 → 8 reps @7.5 = 108.6 → 110
+raw = 100 * (1 + (12 + 2) / 30) / (1 + (8 + 2.5) / 30)
+check("convertLoad", 5 * int(raw / 5 + 0.5), 110)
+draw = open(os.path.join(ROOT, "app/src/main/java/com/gymcat/app/core/model/Drawings.kt"), encoding="utf-8").read()
+pairs = re.findall(r'"([a-z0-9_]+)" to "(ek_\d{4})",', draw)
+check("93 drawings", len(pairs), 93)
+check("drawings point to real exercises", [k for k, _ in pairs if k not in {e["id"] for e in ex}], [])
+check("drawing files exist", [v for _, v in pairs for x in "ab" if not os.path.exists(os.path.join(ROOT, "app/src/main/res/drawable-nodpi", f"{v}_{x}.webp"))], [])
+
 # ── Program / ladder ids exist
 ids = {e["id"] for e in ex}
 prog = open(os.path.join(ROOT, "app/src/main/java/com/gymcat/app/core/programs/Programs.kt"), encoding="utf-8").read()

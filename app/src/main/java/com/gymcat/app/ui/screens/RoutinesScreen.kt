@@ -2,7 +2,8 @@
 ╔══════════════════════════════════════════════════════════════════╗
 ║ PLAIN-ENGLISH GUIDE — ui/screens/RoutinesScreen.kt                 ║
 ║ Routines tab:                                                      ║
-║  • Built-in programs (beginner full body, dumbbell home,            ║
+║  • The 12-week plan you follow, and the way to all 24.             ║
+║  • Simple programs (beginner full body, dumbbell home,            ║
 ║    calisthenics ladders, cardio + stretch) — start / stop.         ║
 ║  • Your routines — start, edit, share as a file, show a QR, delete.║
 ║  • Import a friend's routine from a file or by scanning a QR.      ║
@@ -65,6 +66,7 @@ import androidx.core.content.FileProvider
 import androidx.navigation.NavHostController
 import com.gymcat.app.R
 import com.gymcat.app.core.model.LogMode
+import com.gymcat.app.core.programs.Plans12
 import com.gymcat.app.core.programs.Programs
 import com.gymcat.app.data.db.RoutineItemEntity
 import com.gymcat.app.ui.Fmt
@@ -87,6 +89,7 @@ fun RoutinesScreen(vm: MainViewModel, nav: NavHostController) {
     val items by vm.routineItems.collectAsState()
     val program by vm.program.collectAsState()
     val active by vm.active.collectAsState()
+    val settings by vm.settings.collectAsState()
     var confirmDelete by remember { mutableStateOf<Long?>(null) }
     val es = vm.es
     val importedFmt = stringResource(R.string.imported_routine)
@@ -107,7 +110,29 @@ fun RoutinesScreen(vm: MainViewModel, nav: NavHostController) {
                 TextButton(onClick = { vm.pickMode.value = ""; nav.navigate("library") }) { Text("📚 " + stringResource(R.string.library)) }
             }
         }
-        item { SectionTitle(stringResource(R.string.programs)) }
+        // ── 12-week plans: the one you follow, or your suggested one
+        item {
+            val mine = program?.let { Plans12.byId(it.programId) }
+            SectionTitle(stringResource(R.string.plans12))
+            GCard {
+                if (mine != null) {
+                    Text(mine.name(es), fontWeight = FontWeight.SemiBold, color = c.text)
+                    PlanProgress(mine, program?.nextDay ?: 0)
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        TextButton(onClick = { vm.startProgramDay { nav.navigate("workout") } }, enabled = active == null) { Text(stringResource(R.string.start_next_day)) }
+                        TextButton(onClick = { nav.navigate("plan/${mine.id}") }) { Text(stringResource(R.string.see_plan)) }
+                    }
+                } else {
+                    val best = recommendedPlan(settings)
+                    Muted(stringResource(R.string.suggested))
+                    Text(best.name(es), fontWeight = FontWeight.SemiBold, color = c.text)
+                    Muted(best.desc(es))
+                    TextButton(onClick = { nav.navigate("plan/${best.id}") }) { Text(stringResource(R.string.see_plan)) }
+                }
+                OutlinedButton(onClick = { nav.navigate("plans") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.see_all_plans)) }
+            }
+        }
+        item { SectionTitle(stringResource(R.string.simple_programs)) }
         items(Programs.all, key = { it.id }) { p ->
             val isActive = program?.programId == p.id
             GCard {

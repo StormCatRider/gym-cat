@@ -24,6 +24,11 @@ import com.gymcat.app.core.model.ExerciseType
 import com.gymcat.app.core.model.LogMode
 import com.gymcat.app.core.model.SetType
 import com.gymcat.app.core.model.WorkoutKind
+import com.gymcat.app.core.programs.PlanMath
+import com.gymcat.app.core.programs.PlanResult
+import com.gymcat.app.core.programs.PlanSummary
+import com.gymcat.app.core.programs.PlanWorkout
+import com.gymcat.app.core.programs.Plans12
 import com.gymcat.app.core.programs.Programs
 import com.gymcat.app.core.programs.TemplateItem
 import com.gymcat.app.data.db.BadgeEntity
@@ -48,6 +53,7 @@ data class PlanItem(
     val holdSec: Int = 0,
     val minutes: Int = 0,
     val superset: Int = 0,
+    val fitRange: Boolean = false,   // 12-week plans: adjust last time's weight to the new rep range
 )
 
 /** A personal record hit in the workout that just finished. kind: weight | e1rm | reps | distance | pace */
@@ -63,6 +69,7 @@ data class FinishResult(
     val newBadges: List<String>,
     val ladderUps: List<Pair<String, Int>>,   // ladderId → next step index
     val proteinG: Double?,
+    val planDone: String? = null,             // id of the 12-week plan this workout completed
 )
 
 fun today(): Long = LocalDate.now().toEpochDay()
@@ -77,6 +84,9 @@ class Repository(
 
     // ───────────────────────── helpers ─────────────────────────
     fun ex(id: String): Exercise? = library.lookup(id)
+
+    /** Your last session of an exercise, ignoring light weeks when there is a normal one. */
+    suspend fun lastSets(exId: String): List<SetEntity> = dao.lastFullSessionSets(exId).ifEmpty { dao.lastSessionSets(exId) }
 
     /** Default rest by exercise type: compound 2:30, isolation 1:30, calisthenics 1:30 (editable). */
     suspend fun restFor(e: Exercise, planRest: Int): Int {
@@ -105,7 +115,8 @@ class Repository(
         else item.copy(exerciseId = s.exerciseId, repMin = minOf(item.repMin.takeIf { it > 0 } ?: s.reps, s.reps), repMax = s.reps)
     }
 
-    fun TemplateItem.toPlan() = PlanItem(exerciseId, sets, repMin, repMax, rpe, restSec, warmups, holdSec, minutes)
+    fun TemplateItem.toPlan(fitRange: Boolean = false) =
+        PlanItem(exerciseId, sets, repMin, repMax, rpe, restSec, warmups, holdSec, minutes, superset, fitRange)
     fun RoutineItemEntity.toPlan() = PlanItem(exerciseId, sets, repMin, repMax, targetRpe, restSec, warmups, holdSec, minutes, superset)
 
     // ───────────────────────── starting a workout ─────────────────────────
@@ -135,13 +146,20 @@ class Repository(
      */
     private suspend fun buildSets(wid: Long, order: Int, p: PlanItem, deload: Boolean): List<SetEntity> {
         val e = ex(p.exerciseId) ?: return emptyList()
-        val last = dao.lastSessionSets(e.id).filter { it.type != SetType.WARMUP.name }
+        val last = lastSets(e.id).filter { it.type != SetType.WARMUP.name }
         val rest = restFor(e, p.restSec)
         val inc = incrementLb()
         var count = when (e.mode) { LogMode.CARDIO, LogMode.STRETCH -> 1; else -> max(1, p.sets) }
         if (deload) count = StrengthMath.deloadSets(count)
         val out = mutableListOf<SetEntity>()
-        val firstLb = last.firstOrNull()?.lb ?: 0.0
+        // Did last time's reps fall outside today's range? (Only 12-week plans ask this, when a block changes.)
+        fun outside(s: SetEntity) = p.fitRange && p.repMax > 0 && s.reps > 0 && s.reps !in p.repMin..p.repMax
+        fun startLb(s: SetEntity?): Double = when {
+            s == null -> 0.0
+            e.mode == LogMode.WEIGHT_REPS && outside(s) -> StrengthMath.convertLoad(s.lb, s.reps, s.rpe, p.repMax, p.rpe, inc)
+            else -> s.lb
+        }
+        val firstLb = startLb(last.firstOrNull())
         if (p.warmups && e.mode == LogMode.WEIGHT_REPS && firstLb > 0) {
             val bar = if (settings.current().plateKg) BodyMath.kgToLb(20.0) else 45.0
             StrengthMath.warmups(if (deload) StrengthMath.deloadWeight(firstLb, inc) else firstLb, bar, inc).forEach { w ->
@@ -151,14 +169,18 @@ class Repository(
         }
         for (i in 0 until count) {
             val prev = last.getOrNull(i) ?: last.lastOrNull()
-            var lb = prev?.lb ?: 0.0
+            var lb = startLb(prev)
             if (deload && e.mode == LogMode.WEIGHT_REPS) lb = StrengthMath.deloadWeight(lb, inc)
             out += SetEntity(
                 workoutId = wid, exerciseId = e.id, exerciseOrder = order, setIndex = 0,
                 lb = lb,
-                reps = prev?.reps ?: p.repMax.takeIf { it > 0 } ?: 0,
+                reps = when {
+                    prev == null -> p.repMax.coerceAtLeast(0)
+                    e.mode == LogMode.WEIGHT_REPS && outside(prev) -> p.repMax      // weight was adjusted to these reps
+                    else -> prev.reps
+                },
                 seconds = when (e.mode) {
-                    LogMode.HOLD, LogMode.STRETCH -> prev?.seconds?.takeIf { it > 0 } ?: p.holdSec.takeIf { it > 0 } ?: 30
+                    LogMode.HOLD, LogMode.STRETCH -> (if (p.fitRange) prev?.seconds?.let { max(it, p.holdSec) } else prev?.seconds)?.takeIf { it > 0 } ?: p.holdSec.takeIf { it > 0 } ?: 30
                     LogMode.CARDIO -> (prev?.seconds?.takeIf { it > 0 } ?: (p.minutes.takeIf { it > 0 } ?: 20) * 60)
                     else -> 0
                 },
@@ -181,20 +203,68 @@ class Repository(
         val prog = Programs.byId(st.programId) ?: return -1
         val dayIdx = st.nextDay % prog.days.size
         val day = prog.days[dayIdx]
-        val plan = day.items.map { resolveLadder(it).toPlan() }
+        val plan = day.items.map { resolveLadder(it).toPlan(fitRange = prog.weeks > 0) }
         val title = prog.name(es) + " · " + (if (es) day.nameEs else day.nameEn)
-        return startWorkout(title, plan, programId = prog.id, programDay = dayIdx, deload = deload)
+        return startWorkout(title, plan, programId = prog.id, programDay = dayIdx, deload = deload || day.light)
     }
 
-    suspend fun skipProgramDay() {
-        val st = dao.activeProgramNow() ?: return
-        val prog = Programs.byId(st.programId) ?: return
-        dao.upsertProgram(st.copy(nextDay = (st.nextDay + 1) % prog.days.size, lastSkip = today()))
+    /**
+     * Moves the program to the day after [doneDay].
+     * Simple programs start over after the last day. A 12-week plan ends: it stops being
+     * active and its id is returned, so the app can show the summary.
+     */
+    private suspend fun advance(st: ProgramStateEntity, doneDay: Int, change: (ProgramStateEntity) -> ProgramStateEntity): String? {
+        val prog = Programs.byId(st.programId) ?: return null
+        val next = doneDay + 1
+        val ended = prog.weeks > 0 && next >= prog.days.size
+        dao.upsertProgram(change(st).copy(nextDay = if (prog.weeks > 0) next.coerceAtMost(prog.days.size) else next.mod(prog.days.size),
+            active = !ended))
+        return if (ended) prog.id else null
     }
 
-    suspend fun activateProgram(programId: String) {
-        dao.deactivatePrograms()
-        dao.upsertProgram(ProgramStateEntity(programId, 0, true, today(), today()))
+    /** Returns the plan id when the skipped day was the last one. */
+    suspend fun skipProgramDay(): String? {
+        val st = dao.activeProgramNow() ?: return null
+        val done = advance(st, st.nextDay) { it.copy(lastSkip = today()) }
+        if (done != null) refreshBadges()
+        return done
+    }
+
+    /**
+     * Follow a program. A 12-week plan you left halfway continues where you were,
+     * unless restart = true. Simple programs always start at day 1.
+     */
+    suspend fun activateProgram(programId: String, restart: Boolean = false) {
+        val prog = Programs.byId(programId) ?: return
+        val old = dao.programsNow().firstOrNull { it.programId == programId }
+        val resume = !restart && prog.weeks > 0 && old != null && old.nextDay in 1 until prog.days.size
+        db.withTransaction {
+            dao.deactivatePrograms()
+            dao.upsertProgram(if (resume) old!!.copy(active = true, lastSkip = today()) else ProgramStateEntity(programId, 0, true, today(), today()))
+            // First time with ladders: start on a step that fits your level (never changes a step you already have).
+            Plans12.keyOf(programId)?.takeIf { it.equipment == com.gymcat.app.core.model.EquipmentAccess.BODYWEIGHT }?.let { k ->
+                val have = dao.laddersNow().map { it.ladderId }.toSet()
+                Plans12.ladderStart(k.level).filterKeys { it !in have }.forEach { (id, step) -> dao.upsertLadder(LadderEntity(id, step)) }
+            }
+        }
+    }
+
+    /** Finished workouts of this run of a plan (since you last started it). */
+    private fun runOf(st: ProgramStateEntity, all: List<WorkoutEntity>) =
+        all.filter { it.programId == st.programId && it.programDay >= 0 && it.date >= st.started }
+
+    /** Numbers for the "12 weeks done" screen (also works halfway). */
+    suspend fun planSummary(programId: String): PlanSummary? {
+        val plan = Programs.byId(programId)?.takeIf { it.weeks > 0 } ?: return null
+        val st = dao.programsNow().firstOrNull { it.programId == programId } ?: return null
+        val run = runOf(st, dao.finishedWorkoutsNow()).associateBy { it.id }
+        val body = settings.current().effectiveBodyLb
+        val sets = dao.allDoneSetsNow().filter { it.workoutId in run && it.type != SetType.WARMUP.name }
+        val volume = sets.groupBy { it.workoutId }.mapValues { (_, l) ->
+            l.sumOf { x -> ex(x.exerciseId)?.let { StrengthMath.volume(it.mode, x.lb, x.reps, body, it.bwPct) } ?: 0.0 } }
+        return PlanMath.summary(plan,
+            run.values.map { PlanWorkout(it.programDay, (it.endMs - it.startMs) / 60_000.0, volume[it.id] ?: 0.0) },
+            sets.mapNotNull { x -> ex(x.exerciseId)?.let { PlanResult(run.getValue(x.workoutId).programDay, x.exerciseId, it.mode, x.lb, x.reps, x.seconds) } })
     }
 
     suspend fun stopProgram() = dao.deactivatePrograms()
@@ -315,20 +385,16 @@ class Repository(
         finished = writeHealth(finished)
 
         // Program: advance to the next day; a deload resets the deload clock.
+        var planDone: String? = null
         dao.activeProgramNow()?.let { st ->
-            if (w.programId == st.programId) {
-                val prog = Programs.byId(st.programId)
-                if (prog != null) dao.upsertProgram(st.copy(
-                    nextDay = (w.programDay + 1).mod(prog.days.size),
-                    lastDeload = if (w.deload) today() else st.lastDeload))
-            }
+            if (w.programId == st.programId) planDone = advance(st, w.programDay) { it.copy(lastDeload = if (w.deload) today() else it.lastDeload) }
         }
 
         val prs = findPrs(done, history)
         val newBadges = refreshBadges()
         val ups = ladderCandidates(done)
         val protein = if (s.healthConnect) health.proteinToday() else null
-        return FinishResult(wid, minutes, kcal, volume, done.count { it.type != SetType.WARMUP.name }, prs, newBadges, ups, protein)
+        return FinishResult(wid, minutes, kcal, volume, done.count { it.type != SetType.WARMUP.name }, prs, newBadges, ups, protein, planDone)
     }
 
     private suspend fun writeHealth(w: WorkoutEntity): WorkoutEntity {
@@ -397,6 +463,11 @@ class Repository(
             maxPlankSec = sets.filter { it.exerciseId == "plank" }.maxOfOrNull { it.seconds } ?: 0,
             totalMiles = sets.sumOf { it.miles },
             longestRunMi = sets.filter { it.exerciseId in runs }.maxOfOrNull { it.miles } ?: 0.0,
+            plansDone = dao.programsNow().count { st ->
+                val plan = Programs.byId(st.programId)
+                plan != null && plan.weeks > 0 && st.nextDay >= plan.days.size &&
+                    PlanMath.earnsBadge(runOf(st, workouts).map { it.programDay }.distinct().size, plan.days.size)
+            },
         )
         val have = dao.badgesNow().map { it.id }.toSet()
         val new = Badges.earned(stats) - have

@@ -121,7 +121,6 @@
     <string name="pr_hold">%1$s: %2$s sostenido</string>
     <string name="pr_distance">%1$s: más larga %2$s</string>
     <string name="pr_pace">%1$s: más rápido %2$s</string>
-    <string name="programs">Programas</string>
     <string name="active">Activo</string>
     <string name="days_per_week_n">%1$d días por semana</string>
     <string name="start_next_day">Empezar siguiente día</string>
@@ -284,7 +283,7 @@
     <string name="restore_failed">Ese archivo no es un respaldo de Gym Cat.</string>
     <string name="about">Acerca de</string>
     <string name="about_privacy">Sin internet, sin cuentas, sin anuncios, sin rastreo. Tus datos se quedan en este teléfono.</string>
-    <string name="about_notices">Textos y dibujos de ejercicios originales. Códigos QR con ZXing (Apache 2.0). Valores MET: Compendium of Physical Activities.</string>
+    <string name="about_notices">Textos de ejercicios y gatos originales. Dibujos de línea: Everkinetic (Greg Priday), CC BY-SA 4.0, con tamaño y color ajustados; conservan esa licencia. Códigos QR con ZXing (Apache 2.0). Valores MET: Compendium of Physical Activities.</string>
     <string name="privacy_title">Cómo usa Gym Cat los datos de salud</string>
     <string name="privacy_body">Gym Cat solo usa Health Connect si tú lo activas.\n\n• Escribe: las calorías quemadas de cada entrenamiento, para que Gym &amp; Ñam las sume a tu día.\n• Lee: tu peso corporal (para estimar calorías y la gráfica de peso) y la proteína total de hoy.\n\nNada se envía a ningún lado: Gym Cat no tiene acceso a internet. Puedes apagarlo cuando quieras en Ajustes o en Health Connect.</string>
     <string name="welcome_title">¡Hola! Soy Gym Cat</string>
@@ -305,6 +304,36 @@
     <string name="read_from_gymnam">Leer mi peso de Gym &amp; Ñam</string>
     <string name="q_program">Elige un programa</string>
     <string name="suggested">Sugerido</string>
+    <string name="plans12">Planes de 12 semanas</string>
+    <string name="plans12_intro">Planes distintos para mujer y hombre, por objetivo y equipo. Cualquiera puede seguir el que quiera.</string>
+    <string name="simple_programs">Programas sencillos</string>
+    <string name="see_plan">Ver el plan completo</string>
+    <string name="see_all_plans">Ver los 24 planes</string>
+    <string name="minutes_30_45">30 a 45 min</string>
+    <string name="about_minutes">unos %1$d min</string>
+    <string name="week_n">Semana %1$d</string>
+    <string name="week_n_of">Semana %1$d de %2$d</string>
+    <string name="light_week">Semana ligera</string>
+    <string name="pause_plan">Pausar plan</string>
+    <string name="continue_plan">Seguir donde iba</string>
+    <string name="restart_plan">Empezar de nuevo</string>
+    <string name="restart_plan_body">El plan vuelve a la semana 1. Tus entrenamientos guardados se conservan.</string>
+    <string name="how_plan_works">Cómo funciona</string>
+    <string name="plan_rules">Elige un peso que te deje las repeticiones en reserva que marca el RPE: RPE 8 quiere decir que podrías hacer unas 2 más. Cuando todas las series lleguen al número más alto, sube peso la próxima vez. ⇄ quiere decir una serie de cada ejercicio y luego descanso. Las semanas ligeras usan la mitad de las series y 90 por ciento del peso.</string>
+    <string name="plan_safety">Guía general, no es consejo médico. Detente si algo te duele. Si tienes una lesión o enfermedad, o estás embarazada, pregunta antes a tu médico.</string>
+    <string name="plan_summary">Resumen</string>
+    <string name="plan_so_far">Tu plan hasta hoy</string>
+    <string name="plan_done_title">¡12 semanas completas!</string>
+    <string name="plan_done_body">Mira cuánto avanzaste desde la semana 1.</string>
+    <string name="days_done">Días hechos</string>
+    <string name="weight_per_week">Peso movido por semana</string>
+    <string name="weight_per_week_note">Las semanas 4, 8 y 12 bajan a propósito.</string>
+    <string name="before_after">Primer día y ahora</string>
+    <string name="before_after_note">Tu primer día con cada ejercicio contra lo mejor de los últimos 3. En pesas es tu máximo estimado a 1 repetición.</string>
+    <string name="before_after_empty">Haz un ejercicio en dos días distintos para comparar.</string>
+    <string name="next_plan">Elegir el siguiente plan</string>
+    <string name="q_program_note">Hay más planes de 12 semanas en la pestaña Rutinas.</string>
+    <string name="drawing_credit">Dibujo: %1$s</string>
     <string name="no_program_free">Sin programa — registro libre</string>
     <string name="lets_go">¡Vamos!</string>
     <string name="notif_resting">Descansando</string>
@@ -383,6 +412,21 @@
         <item>Nuevo en el gimnasio</item>
         <item>Algo de experiencia (6+ meses)</item>
         <item>Con experiencia (2+ años)</item>
+    </string-array>
+    <string-array name="plan_blocks">
+        <item>Bloque 1: Base</item>
+        <item>Bloque 2: Desarrollo</item>
+        <item>Bloque 3: Intensidad</item>
+    </string-array>
+    <string-array name="plan_block_info">
+        <item>Semanas 1 a 4. Aprende los movimientos y encuentra tus pesos.</item>
+        <item>Semanas 5 a 8. Ejercicios nuevos y más esfuerzo.</item>
+        <item>Semanas 9 a 12. Las más exigentes, y una ligera para cerrar.</item>
+    </string-array>
+    <string-array name="plan_levels">
+        <item>Principiante · 3 días</item>
+        <item>Intermedio · 4 días</item>
+        <item>Avanzado · 5 días</item>
     </string-array>
     <string-array name="goals">
         <item>Ser más fuerte</item>

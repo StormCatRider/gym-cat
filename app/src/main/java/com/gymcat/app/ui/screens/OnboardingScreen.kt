@@ -4,7 +4,7 @@
 ║ First launch, 6 short steps (your choices):                        ║
 ║  welcome (+ language and lb/kg) → experience level → goal → days per week + equipment →   ║
 ║  body (sex, height, weight — or read weight from Gym & Ñam) →      ║
-║  suggested program (you can pick another or none).                 ║
+║  suggested 12-week plan (you can pick a simple program or none).   ║
 ║ Easy wording for friends who are new to the gym.                   ║
 ╚══════════════════════════════════════════════════════════════════╝
 */
@@ -54,6 +54,8 @@ import com.gymcat.app.R
 import com.gymcat.app.core.model.EquipmentAccess
 import com.gymcat.app.core.model.Goal
 import com.gymcat.app.core.model.Level
+import com.gymcat.app.core.model.Sex
+import com.gymcat.app.core.programs.Plans12
 import com.gymcat.app.core.programs.Programs
 import com.gymcat.app.core.calc.BodyMath
 import com.gymcat.app.ui.AppLanguage
@@ -81,7 +83,8 @@ fun OnboardingScreen(vm: MainViewModel) {
     var sexFemale by remember { mutableStateOf(false) }
     var height by remember { mutableStateOf(68.0) }
     var weight by remember { mutableStateOf(170.0) }
-    val suggested = Programs.suggest(access, cardioFocus = false)
+    // The 12-week plan that fits the answers so far; it changes while you answer.
+    val suggested = Plans12.recommend(if (sexFemale) Sex.FEMALE else Sex.MALE, goal, access, level, days)
     var program by remember(suggested.id) { mutableStateOf<String?>(suggested.id) }
     val es = vm.es
     val last = 5
@@ -148,13 +151,15 @@ fun OnboardingScreen(vm: MainViewModel) {
                 }
                 else -> {
                     Text(stringResource(R.string.q_program), Modifier.fillMaxWidth(), fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = c.text, textAlign = TextAlign.Center)
-                    Programs.all.forEach { p ->
+                    Muted(stringResource(R.string.q_program_note))
+                    (listOf(suggested) + Programs.all).forEach { p ->
                         GCard(onClick = { program = p.id }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text((if (program == p.id) "✅ " else "") + p.name(es), Modifier.weight(1f), fontWeight = FontWeight.SemiBold, color = c.text)
                                 if (p.id == suggested.id) Muted(stringResource(R.string.suggested))
                             }
                             Muted(p.desc(es))
+                            Muted(stringResource(R.string.days_per_week_n, p.daysPerWeek), size = 12)
                         }
                     }
                     TextButton(onClick = { program = null }) { Text((if (program == null) "✅ " else "") + stringResource(R.string.no_program_free)) }

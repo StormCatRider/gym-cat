@@ -121,7 +121,6 @@
     <string name="pr_hold">%1$s: %2$s hold</string>
     <string name="pr_distance">%1$s: longest %2$s</string>
     <string name="pr_pace">%1$s: fastest %2$s</string>
-    <string name="programs">Programs</string>
     <string name="active">Active</string>
     <string name="days_per_week_n">%1$d days a week</string>
     <string name="start_next_day">Start next day</string>
@@ -284,7 +283,7 @@
     <string name="restore_failed">That file isn\'t a Gym Cat backup.</string>
     <string name="about">About</string>
     <string name="about_privacy">No internet, no accounts, no ads, no tracking. Your data stays on this phone.</string>
-    <string name="about_notices">Exercise texts and drawings are original. QR codes by ZXing (Apache 2.0). MET values: Compendium of Physical Activities.</string>
+    <string name="about_notices">Exercise texts and cats are original. Line drawings: Everkinetic (Greg Priday), CC BY-SA 4.0, resized and recolored; the pictures keep that license. QR codes by ZXing (Apache 2.0). MET values: Compendium of Physical Activities.</string>
     <string name="privacy_title">How Gym Cat uses health data</string>
     <string name="privacy_body">Gym Cat only uses Health Connect if you turn it on.\n\n• Writes: calories burned for each workout, so Gym &amp; Ñam can add them to your day.\n• Reads: your body weight (for calorie estimates and the weight chart) and today\'s protein total.\n\nNothing is sent anywhere: Gym Cat has no internet access. You can turn this off any time in Settings or in Health Connect.</string>
     <string name="welcome_title">Hi! I\'m Gym Cat</string>
@@ -305,6 +304,36 @@
     <string name="read_from_gymnam">Read my weight from Gym &amp; Ñam</string>
     <string name="q_program">Pick a program</string>
     <string name="suggested">Suggested</string>
+    <string name="plans12">12-week plans</string>
+    <string name="plans12_intro">Different plans for women and men, for each goal and equipment. Anyone can follow any of them.</string>
+    <string name="simple_programs">Simple programs</string>
+    <string name="see_plan">See the whole plan</string>
+    <string name="see_all_plans">See all 24 plans</string>
+    <string name="minutes_30_45">30–45 min</string>
+    <string name="about_minutes">about %1$d min</string>
+    <string name="week_n">Week %1$d</string>
+    <string name="week_n_of">Week %1$d of %2$d</string>
+    <string name="light_week">Light week</string>
+    <string name="pause_plan">Pause plan</string>
+    <string name="continue_plan">Continue where I was</string>
+    <string name="restart_plan">Start over</string>
+    <string name="restart_plan_body">The plan goes back to week 1. Your saved workouts are kept.</string>
+    <string name="how_plan_works">How it works</string>
+    <string name="plan_rules">Pick a weight that leaves the reps in reserve shown by RPE: RPE 8 means you could do about 2 more. When every set reaches the top of the range, add weight next time. ⇄ means do one set of each, then rest. Light weeks use half the sets and 90 percent of the weight.</string>
+    <string name="plan_safety">General guide, not medical advice. Stop if something hurts. If you have an injury or condition, or are pregnant, ask your doctor first.</string>
+    <string name="plan_summary">Summary</string>
+    <string name="plan_so_far">Your plan so far</string>
+    <string name="plan_done_title">12 weeks done!</string>
+    <string name="plan_done_body">See how far you got since week 1.</string>
+    <string name="days_done">Days done</string>
+    <string name="weight_per_week">Weight moved per week</string>
+    <string name="weight_per_week_note">Weeks 4, 8 and 12 are lower on purpose.</string>
+    <string name="before_after">First day and now</string>
+    <string name="before_after_note">Your first day with each exercise against your best of the last 3. Weights are your estimated 1-rep max.</string>
+    <string name="before_after_empty">Do an exercise on two different days to compare.</string>
+    <string name="next_plan">Choose the next plan</string>
+    <string name="q_program_note">There are more 12-week plans in the Routines tab.</string>
+    <string name="drawing_credit">Drawing: %1$s</string>
     <string name="no_program_free">No program — I\'ll log freely</string>
     <string name="lets_go">Let\'s go!</string>
     <string name="notif_resting">Resting</string>
@@ -383,6 +412,21 @@
         <item>New to the gym</item>
         <item>Some experience (6+ months)</item>
         <item>Experienced (2+ years)</item>
+    </string-array>
+    <string-array name="plan_blocks">
+        <item>Block 1: Base</item>
+        <item>Block 2: Build</item>
+        <item>Block 3: Intensity</item>
+    </string-array>
+    <string-array name="plan_block_info">
+        <item>Weeks 1 to 4. Learn the moves and find your weights.</item>
+        <item>Weeks 5 to 8. New exercises and more effort.</item>
+        <item>Weeks 9 to 12. The hardest weeks, then an easy one to finish.</item>
+    </string-array>
+    <string-array name="plan_levels">
+        <item>Beginner · 3 days</item>
+        <item>Intermediate · 4 days</item>
+        <item>Advanced · 5 days</item>
     </string-array>
     <string-array name="goals">
         <item>Get stronger</item>
