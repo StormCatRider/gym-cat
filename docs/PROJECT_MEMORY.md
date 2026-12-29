@@ -1,7 +1,7 @@
 # Gym Cat — Memoria del proyecto
 
 > Registro detallado de cómo se planeó, construyó y corrigió Gym Cat: qué se decidió y por qué, cómo está hecha la app, qué errores aparecieron y cómo se resolvieron, y qué falta.
-> Última actualización: 28 de diciembre de 2026 · Versión del código: **1.2.0** (versionCode 10) · Rama `main`.
+> Última actualización: 28 de diciembre de 2026 · Versión del código: **1.3.0** (versionCode 11) · Rama `main`.
 
 ---
 
@@ -56,6 +56,7 @@ La mascota es un gato azul con delineado azul marino que aparece en pantallas cl
 | 12 dic | Esta memoria. |
 | 28 dic | La v1.0.7 ya compila y funciona en el teléfono. Se agregan los **24 planes de 12 semanas** y los **dibujos de Everkinetic** → **v1.1.0**. |
 | 28 dic | Más imágenes (293 de 304), 12 planes especiales, 14 rutinas rápidas y 39 textos de ejercicios corregidos → **v1.2.0**. |
+| 28 dic | Mapa muscular nuevo (dibujo libre, licencia MIT) y línea de tiempo privada con frase y foto → **v1.3.0**. |
 
 ---
 
@@ -197,13 +198,13 @@ Decisiones de arquitectura:
 
 ## 7. Datos: tablas, unidades y respaldos
 
-**Tablas (Room, versión 1):** `workouts`, `sets`, `routines`, `routine_items`, `custom_exercises`, `exercise_prefs`, `body_measurements`, `photos`, `program_state`, `badges`, `ladders`.
+**Tablas (Room, versión 2; la 2 agregó `posts` con una migración):** `posts`, `workouts`, `sets`, `routines`, `routine_items`, `custom_exercises`, `exercise_prefs`, `body_measurements`, `photos`, `program_state`, `badges`, `ladders`.
 
 **Unidades:** siempre se guarda en **lb, pulgadas y millas**. El interruptor kg/cm/km solo cambia lo que se muestra y lo que se escribe; al guardar se convierte de vuelta. Esto mantiene compatibles los respaldos con Gym & Ñam.
 
 **Respaldo (zip):**
 - `workouts.csv` empieza con las columnas de `exercise.csv` de Gym & Ñam (`id,date,name,emoji,minutes,kcal,source,created`, con `source = gymcat`) y luego las columnas propias de Gym Cat.
-- Además: `sets.csv`, `exercises.csv`, `exercise_prefs.csv`, `routines.csv`, `routine_items.csv`, `body_measurements.csv`, `photos.csv` + carpeta `photos/`, `programs.csv`, `badges.csv`, `ladders.csv`.
+- Además: `sets.csv`, `exercises.csv`, `exercise_prefs.csv`, `routines.csv`, `routine_items.csv`, `body_measurements.csv`, `photos.csv` y `posts.csv` + carpeta `photos/`, `programs.csv`, `badges.csv`, `ladders.csv`.
 - UTF-8 con BOM, fin de línea `\r\n`, fechas `AAAA-MM-DD`.
 - Respaldo semanal automático (apagado por defecto).
 
@@ -251,7 +252,7 @@ Permisos: cámara (QR), ubicación precisa/aproximada (GPS de cardio), notificac
 
 ## 10. Idiomas
 
-- Inglés y español completos (321 textos + 10 listas), generados por `tools/strings/build_strings.py`. Nunca se editan a mano los `strings.xml`.
+- Inglés y español completos (378 textos + 15 listas), generados por `tools/strings/build_strings.py`. Nunca se editan a mano los `strings.xml`.
 - Los 304 ejercicios tienen nombre e instrucciones en ambos idiomas.
 - **Desde la v1.0.6** el idioma se elige dentro de la app (Idioma del teléfono / English / Español), en el primer arranque y en Ajustes (`ui/AppLanguage.kt`):
   - Android 13+: usa el idioma por app del sistema (también aparece en los ajustes de Android, gracias a `res/xml/locales_config.xml`).
@@ -315,6 +316,7 @@ python3 tools/check_project.py && python3 tools/deep_check.py && python3 tools/t
 | **1.0.7** | Todos los controles − / + permiten tocar el número y escribirlo; tiempos como `1:30` o segundos; recordatorio como `18:30`. |
 | **1.1.0** | 24 planes de 12 semanas, dibujos animados de Everkinetic (CC BY-SA 4.0), peso recalculado al cambiar de bloque, regreso al peso normal después de una semana ligera, 4 textos de ejercicios corregidos. |
 | **1.2.0** | Imágenes para 293 ejercicios de 4 fuentes abiertas, 12 planes especiales, 14 rutinas rápidas, 39 textos corregidos, minutos de cardio según el plan. |
+| **1.3.0** | Mapa muscular de hombre y mujer (react-native-body-highlighter, MIT), línea de tiempo privada (frase y foto por entrenamiento), tarjeta de motivación en Inicio, fotos de cámara derechas. Base de datos versión 2 (tabla `posts`). |
 
 Detalle completo en `CHANGELOG.md`.
 
@@ -345,7 +347,7 @@ Detalle completo en `CHANGELOG.md`.
 ## 16. Pendientes
 
 **Para el siguiente build**
-- Construir la v1.2.0 en Android Studio y probar los planes en el teléfono (la v1.0.7 ya compila y funciona).
+- Construir la v1.3.0 en Android Studio y probar los planes, el mapa muscular y la línea de tiempo. Instalarla **encima** de la versión anterior (sin desinstalar) para probar que los datos se conservan en el teléfono (la v1.0.7 ya compila y funciona).
 - El repo no incluye `gradle-wrapper.jar`; Android Studio lo genera.
 
 **Contenido**

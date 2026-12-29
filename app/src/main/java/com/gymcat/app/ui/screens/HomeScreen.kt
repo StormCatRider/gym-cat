@@ -1,11 +1,12 @@
 /*
 ╔══════════════════════════════════════════════════════════════════╗
 ║ PLAIN-ENGLISH GUIDE — ui/screens/HomeScreen.kt                     ║
-║ The Home tab (your choice of 3 sections):                          ║
+║ The Home tab (sections):                                           ║
 ║  1. Next workout — program day or first routine + Start button.    ║
 ║     Also: "resume workout", "missed a day?" and "deload?" cards.   ║
 ║  2. This week — Mon–Sun dots, days vs goal, streak and freezes.    ║
-║  3. Latest win — newest badge.                                     ║
+║  3. From your timeline — one of your own posts, a new one each day.║
+║  4. Latest win — newest badge.                                     ║
 ║ AddSheet = the menu that opens from the big round + button.        ║
 ╚══════════════════════════════════════════════════════════════════╝
 */
@@ -187,7 +188,10 @@ fun HomeScreen(vm: MainViewModel, nav: NavHostController) {
             }
         }
 
-        // ── 3. Latest win
+        // ── 3. One of your timeline posts, to keep you going
+        MotivationCard(vm, nav)
+
+        // ── 4. Latest win
         GCard {
             Muted(stringResource(R.string.latest_win))
             val b = badges.firstOrNull()?.let { Badges.byId(it.id) }

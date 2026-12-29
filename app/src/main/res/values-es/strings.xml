@@ -201,7 +201,27 @@
     <string name="step_up">Más difícil</string>
     <string name="history_hint">Toca un entrenamiento para ver cada serie. El historial completo de cada ejercicio está en la biblioteca.</string>
     <string name="delete_workout">¿Borrar este entrenamiento?</string>
-    <string name="delete_workout_body">Sus calorías también se quitan de Health Connect.</string>
+    <string name="delete_workout_body">También se borra su publicación de la línea de tiempo y se quitan sus calorías de Health Connect.</string>
+    <string name="timeline">Línea de tiempo</string>
+    <string name="timeline_empty_title">Tu historia empieza aquí</string>
+    <string name="timeline_empty_body">Termina un entrenamiento y publícalo con una frase o una foto.</string>
+    <string name="post_new">Nueva publicación</string>
+    <string name="post_edit">Editar publicación</string>
+    <string name="post_add">Publicar en mi línea de tiempo</string>
+    <string name="post_publish">Publicar</string>
+    <string name="post_ask">¿Guardas este momento?</string>
+    <string name="post_ask_body">Publícalo en tu línea de tiempo con una frase o una foto. Tu yo del futuro te lo va a agradecer.</string>
+    <string name="post_done">Publicado en tu línea de tiempo</string>
+    <string name="post_phrase">Tu frase</string>
+    <string name="post_phrase_hint">¿Cómo te sientes? ¿Qué quieres recordar?</string>
+    <string name="post_ideas">Ideas (toca una)</string>
+    <string name="post_remove_photo">Quitar foto</string>
+    <string name="post_private">Solo tú lo ves. Se queda en este teléfono y en tus respaldos.</string>
+    <string name="post_see_workout">Entrenamiento</string>
+    <string name="post_delete">¿Borrar esta publicación?</string>
+    <string name="post_delete_body">Se borran su frase y su foto. El entrenamiento se queda.</string>
+    <string name="motivation_title">De tu línea de tiempo</string>
+    <string name="motivation_open">Ver mi línea de tiempo</string>
     <string name="muscle_map">Mapa muscular</string>
     <string name="muscle_map_hint">Más oscuro = más series esta semana (10+ = color completo).</string>
     <string name="front">Frente</string>
@@ -283,7 +303,7 @@
     <string name="restore_failed">Ese archivo no es un respaldo de Gym Cat.</string>
     <string name="about">Acerca de</string>
     <string name="about_privacy">Sin internet, sin cuentas, sin anuncios, sin rastreo. Tus datos se quedan en este teléfono.</string>
-    <string name="about_notices">Textos de ejercicios y gatos originales. Imágenes: Everkinetic (Greg Priday), Workout Guide (Bryl Lim) y Open Exercise Art (Alex Mollard), CC BY-SA 4.0, con tamaño y color ajustados, y conservan esa licencia; Open Exercise Illustrations, CC0, hechas con IA. Códigos QR con ZXing (Apache 2.0). Valores MET: Compendium of Physical Activities.</string>
+    <string name="about_notices">Textos de ejercicios y gatos originales. Imágenes: Everkinetic (Greg Priday), Workout Guide (Bryl Lim) y Open Exercise Art (Alex Mollard), CC BY-SA 4.0, con tamaño y color ajustados, y conservan esa licencia; Open Exercise Illustrations, CC0, hechas con IA. Mapa muscular: react-native-body-highlighter (Hicham ELABBASSI), MIT. Códigos QR con ZXing (Apache 2.0). Valores MET: Compendium of Physical Activities.</string>
     <string name="privacy_title">Cómo usa Gym Cat los datos de salud</string>
     <string name="privacy_body">Gym Cat solo usa Health Connect si tú lo activas.\n\n• Escribe: las calorías quemadas de cada entrenamiento, para que Gym &amp; Ñam las sume a tu día.\n• Lee: tu peso corporal (para estimar calorías y la gráfica de peso) y la proteína total de hoy.\n\nNada se envía a ningún lado: Gym Cat no tiene acceso a internet. Puedes apagarlo cuando quieras en Ajustes o en Health Connect.</string>
     <string name="welcome_title">¡Hola! Soy Gym Cat</string>
@@ -387,6 +407,15 @@
         <item>Isquiotibiales</item>
         <item>Pantorrillas</item>
         <item>Aductores</item>
+    </string-array>
+    <string-array name="post_phrases">
+        <item>Hecho, aunque no tenía ganas</item>
+        <item>Uno más a la cuenta</item>
+        <item>Más fuerte que la semana pasada</item>
+        <item>Hoy costó, y terminé</item>
+        <item>Los pasos pequeños cuentan</item>
+        <item>Hoy cumplí conmigo</item>
+        <item>Mañana voy a agradecer esto</item>
     </string-array>
     <string-array name="equipment_names">
         <item>Barra</item>

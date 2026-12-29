@@ -3,7 +3,7 @@
 ║ PLAIN-ENGLISH GUIDE — data/BackupManager.kt                        ║
 ║ Backup = one .zip with CSV files (same style as Gym & Ñam:         ║
 ║ UTF-8 + BOM, "\r\n" line ends, dates YYYY-MM-DD) + your progress   ║
-║ photos in a photos/ folder.                                        ║
+║ and timeline photos in a photos/ folder.                           ║
 ║ workouts.csv starts with Gym & Ñam's exercise.csv columns          ║
 ║   id,date,name,emoji,minutes,kcal,source,created                   ║
 ║ then adds Gym Cat's extra columns.                                 ║
@@ -26,6 +26,7 @@ import com.gymcat.app.data.db.GymDatabase
 import com.gymcat.app.data.db.LadderEntity
 import com.gymcat.app.data.db.MeasureEntity
 import com.gymcat.app.data.db.PhotoEntity
+import com.gymcat.app.data.db.PostEntity
 import com.gymcat.app.data.db.ProgramStateEntity
 import com.gymcat.app.data.db.RoutineEntity
 import com.gymcat.app.data.db.RoutineItemEntity
@@ -102,9 +103,12 @@ class BackupManager(private val context: Context, private val db: GymDatabase) {
             val photos = dao.photosNow()
             put("photos.csv", Csv.write(listOf("id", "date", "file", "pose", "created"),
                 photos.map { listOf(it.id.toString(), Csv.dateOf(it.date), it.fileName, it.pose, it.created.toString()) }))
-            for (p in photos) {
-                val f = File(photoDir, p.fileName)
-                if (f.exists()) { zip.putNextEntry(ZipEntry("photos/${p.fileName}")); f.inputStream().use { it.copyTo(zip) }; zip.closeEntry() }
+            val posts = dao.postsNow()
+            put("posts.csv", Csv.write(listOf("id", "workout_id", "text", "photo", "created"),
+                posts.map { listOf(it.id.toString(), it.workoutId.toString(), it.text, it.photo, it.created.toString()) }))
+            for (name in photos.map { it.fileName } + posts.map { it.photo }.filter { it.isNotBlank() }) {
+                val f = File(photoDir, name)
+                if (f.exists()) { zip.putNextEntry(ZipEntry("photos/$name")); f.inputStream().use { it.copyTo(zip) }; zip.closeEntry() }
             }
             put("programs.csv", Csv.write(listOf("program_id", "next_day", "active", "started", "last_deload", "last_skip"),
                 dao.programsNow().map { listOf(it.programId, it.nextDay.toString(), b(it.active), Csv.dateOf(it.started),
@@ -148,6 +152,7 @@ class BackupManager(private val context: Context, private val db: GymDatabase) {
         db.withTransaction {
             dao.clearSets(); dao.clearWorkouts(); dao.clearRoutineItems(); dao.clearRoutines(); dao.clearCustom()
             dao.clearPrefs(); dao.clearMeasures(); dao.clearPhotos(); dao.clearPrograms(); dao.clearBadges(); dao.clearLadders()
+            dao.clearPosts()
             dao.insertWorkouts(rows("workouts.csv").map { r ->
                 WorkoutEntity(id = r.l("id"), date = r.day("date"), startMs = r.l("start_ms"), endMs = r.l("end_ms"),
                     title = r.s("name"), kind = r.s("kind").ifBlank { "STRENGTH" }, routineId = r.s("routine_id").toLongOrNull(),
@@ -179,6 +184,8 @@ class BackupManager(private val context: Context, private val db: GymDatabase) {
                     r.dn("hip_in"), r.dn("thigh_in"), r.dn("body_fat_pct"), r.l("created"))
             })
             dao.insertPhotos(rows("photos.csv").map { r -> PhotoEntity(r.l("id"), r.day("date"), r.s("file"), r.s("pose"), r.l("created")) })
+            // Backups made before 1.3.0 have no posts.csv → the timeline starts empty.
+            dao.insertPosts(rows("posts.csv").map { r -> PostEntity(r.l("id"), r.l("workout_id"), r.s("text"), r.s("photo"), r.l("created")) })
             rows("programs.csv").forEach { r ->
                 dao.upsertProgram(ProgramStateEntity(r.s("program_id"), r.i("next_day"), r.bool("active"), r.day("started"), r.day("last_deload"),
                     if (r.s("last_skip").isBlank()) 0 else r.day("last_skip")))

@@ -95,6 +95,16 @@ interface GymDao {
     @Insert suspend fun insertPhoto(p: PhotoEntity): Long
     @Delete suspend fun deletePhoto(p: PhotoEntity)
 
+    // ── Timeline posts
+    @Query("SELECT * FROM posts ORDER BY id DESC") fun posts(): Flow<List<PostEntity>>
+    @Query("SELECT * FROM posts") suspend fun postsNow(): List<PostEntity>
+    @Query("SELECT * FROM posts WHERE workoutId = :wid LIMIT 1") suspend fun postOf(wid: Long): PostEntity?
+    @Insert suspend fun insertPost(p: PostEntity): Long
+    @Insert suspend fun insertPosts(p: List<PostEntity>)
+    @Update suspend fun updatePost(p: PostEntity)
+    @Delete suspend fun deletePost(p: PostEntity)
+    @Query("DELETE FROM posts") suspend fun clearPosts()
+
     // ── Programs, badges, ladders
     @Query("SELECT * FROM program_state WHERE active = 1 LIMIT 1") fun activeProgram(): Flow<ProgramStateEntity?>
     @Query("SELECT * FROM program_state WHERE active = 1 LIMIT 1") suspend fun activeProgramNow(): ProgramStateEntity?

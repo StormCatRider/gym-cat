@@ -102,6 +102,7 @@ fun ProgressScreen(vm: MainViewModel, nav: NavHostController) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.tab_progress), Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 24.sp, color = c.text)
+            TextButton(onClick = { nav.navigate("timeline") }) { Text(stringResource(R.string.timeline)) }
             TextButton(onClick = { nav.navigate("history") }) { Text(stringResource(R.string.history)) }
         }
         if (workouts.isEmpty()) {
@@ -294,6 +295,7 @@ fun WorkoutDetailScreen(vm: MainViewModel, nav: NavHostController, id: Long) {
     val w by produceState<WorkoutEntity?>(null, id) { value = vm.repo.dao.workout(id) }
     val sets by produceState(emptyList<SetEntity>(), id) { value = vm.repo.dao.setsOfNow(id) }
     var confirm by remember { mutableStateOf(false) }
+    val posts by vm.posts.collectAsState()
     val workout = w ?: return
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -326,6 +328,10 @@ fun WorkoutDetailScreen(vm: MainViewModel, nav: NavHostController, id: Long) {
                     Text("${st.setIndex}. $txt$warm$note", color = c.text)
                 }
             }
+        }
+        // Works for any finished workout: lifting, cardio, stretching or classes.
+        OutlinedButton(onClick = { nav.navigate("post/${workout.id}") }) {
+            Text("💬 " + stringResource(if (posts.any { it.workoutId == workout.id }) R.string.post_edit else R.string.post_add))
         }
         OutlinedButton(onClick = { vm.saveBackToRoutine(workout.id, null); vm.toast.value = null; nav.popBackStack() }) {
             Text(stringResource(R.string.save_as_routine))

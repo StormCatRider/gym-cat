@@ -71,6 +71,7 @@ import com.gymcat.app.ui.screens.OnboardingScreen
 import com.gymcat.app.ui.screens.PlanDetailScreen
 import com.gymcat.app.ui.screens.PlanSummaryScreen
 import com.gymcat.app.ui.screens.PlansScreen
+import com.gymcat.app.ui.screens.PostScreen
 import com.gymcat.app.ui.screens.PrivacyScreen
 import com.gymcat.app.ui.screens.ProgressScreen
 import com.gymcat.app.ui.screens.QrScanScreen
@@ -80,6 +81,7 @@ import com.gymcat.app.ui.screens.RoutineEditorScreen
 import com.gymcat.app.ui.screens.RoutinesScreen
 import com.gymcat.app.ui.screens.SettingsScreen
 import com.gymcat.app.ui.screens.StretchScreen
+import com.gymcat.app.ui.screens.TimelineScreen
 import com.gymcat.app.ui.screens.WorkoutDetailScreen
 import com.gymcat.app.ui.screens.WorkoutScreen
 import com.gymcat.app.ui.theme.GymCatTheme
@@ -211,6 +213,8 @@ fun AppRoot(vm: MainViewModel, shared: String?, startNext: Boolean, onStartHandl
             composable("stretch") { StretchScreen(vm, nav) }
             composable("history") { HistoryScreen(vm, nav) }
             composable("workoutDetail/{id}") { WorkoutDetailScreen(vm, nav, it.arguments?.getString("id")?.toLongOrNull() ?: 0) }
+            composable("timeline") { TimelineScreen(vm, nav) }
+            composable("post/{wid}") { PostScreen(vm, nav, it.arguments?.getString("wid")?.toLongOrNull() ?: 0) }
             composable("qr/{rid}") { QrShowScreen(vm, nav, it.arguments?.getString("rid")?.toLongOrNull() ?: 0) }
             composable("quick") { QuickScreen(vm, nav) }
             composable("plans") { PlansScreen(vm, nav) }

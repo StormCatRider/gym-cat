@@ -140,6 +140,16 @@ data class PhotoEntity(
     val created: Long = System.currentTimeMillis(),
 )
 
+/** One post of your timeline: a phrase and/or a photo about a finished workout (one per workout). */
+@Entity(tableName = "posts", indices = [Index("workoutId")])
+data class PostEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val workoutId: Long,
+    val text: String,
+    val photo: String,                // file inside the app's private photos folder, "" = no photo
+    val created: Long = System.currentTimeMillis(),
+)
+
 /** Which built-in program you follow and which day is next. */
 @Entity(tableName = "program_state")
 data class ProgramStateEntity(

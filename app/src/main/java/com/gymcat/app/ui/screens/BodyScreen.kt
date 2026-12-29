@@ -2,7 +2,8 @@
 ╔══════════════════════════════════════════════════════════════════╗
 ║ PLAIN-ENGLISH GUIDE — ui/screens/BodyScreen.kt                     ║
 ║ Body tab (your choices):                                           ║
-║  • Muscle map — front + back, colored by this week's sets.         ║
+║  • Muscle map — front + back (man or woman, from your profile),    ║
+║    colored by this week's sets.                                    ║
 ║  • Measurements — neck, chest, arm, waist, hip, thigh (inches),    ║
 ║    latest + change vs ~1 month ago, and the U.S. Navy body-fat     ║
 ║    estimate (formula in core/calc/BodyMath.kt).                    ║
@@ -14,7 +15,6 @@ package com.gymcat.app.ui.screens
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -73,6 +73,7 @@ import com.gymcat.app.ui.MainViewModel
 import com.gymcat.app.ui.components.GCard
 import com.gymcat.app.ui.components.MuscleMap
 import com.gymcat.app.ui.components.Muted
+import com.gymcat.app.ui.components.shrinkPhoto
 import com.gymcat.app.ui.theme.GymColors
 import java.io.File
 import kotlinx.coroutines.launch
@@ -98,7 +99,7 @@ fun BodyScreen(vm: MainViewModel) {
         val f = pendingFile
         pendingFile = null
         if (ok && f != null) app.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            shrink(f); vm.addPhoto(PhotoEntity(date = today(), fileName = f.name))
+            shrinkPhoto(f); vm.addPhoto(PhotoEntity(date = today(), fileName = f.name))
         } else f?.delete()
     }
     val camPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -109,7 +110,7 @@ fun BodyScreen(vm: MainViewModel) {
         if (uri != null) app.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val f = File(photoDir, "p_${System.currentTimeMillis()}.jpg")
             runCatching { ctx.contentResolver.openInputStream(uri)?.use { input -> f.outputStream().use { input.copyTo(it) } } }
-            if (f.exists() && f.length() > 0) { shrink(f); vm.addPhoto(PhotoEntity(date = today(), fileName = f.name)) }
+            if (f.exists() && f.length() > 0) { shrinkPhoto(f); vm.addPhoto(PhotoEntity(date = today(), fileName = f.name)) }
         }
     }
 
@@ -119,7 +120,7 @@ fun BodyScreen(vm: MainViewModel) {
         GCard {
             Text(stringResource(R.string.muscle_map), fontWeight = FontWeight.SemiBold, color = c.text)
             Muted(stringResource(R.string.muscle_map_hint))
-            MuscleMap(muscles, stringResource(R.string.front), stringResource(R.string.back_view))
+            MuscleMap(muscles, s.sex == "FEMALE", stringResource(R.string.front), stringResource(R.string.back_view))
         }
 
         GCard {
@@ -200,19 +201,6 @@ fun BodyScreen(vm: MainViewModel) {
     }
 
     if (addMeasure) MeasureDialog(vm, s.metric, onDismiss = { addMeasure = false })
-}
-
-/** Resizes to max 1600 px and re-saves as JPEG 85 % so backups stay small. */
-private fun shrink(f: File) {
-    runCatching {
-        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(f.path, opts)
-        var sample = 1
-        while (maxOf(opts.outWidth, opts.outHeight) / sample > 1600) sample *= 2
-        val bmp = BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return
-        f.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }
-        bmp.recycle()
-    }
 }
 
 @Composable

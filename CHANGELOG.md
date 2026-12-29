@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 — Dec 28 2026 (new muscle map + timeline)
+- **New muscle map:** a real body drawing, man or woman (from your profile), front and back, instead of ovals. Free drawing under the MIT license (react-native-body-highlighter, by Hicham ELABBASSI). It still colors the same 18 muscles by this week's sets.
+- **Timeline:** when you finish a workout you can publish it with a phrase (or one of 7 ideas) and a photo. Edit or delete posts any time. You can also publish past workouts, cardio, stretching and classes from their detail screen. Open it from Progress.
+- **Motivation on Home:** shows one of your own posts, a different one each day.
+- Everything stays on the phone (no internet), and posts and their photos are part of the backup.
+- **Fixed:** progress photos taken with the camera could end up lying on their side. New ones are saved upright.
+- **Database version 2:** adds one table (`posts`). Your data stays as it was. Older backups still restore, with an empty timeline.
+
 ## 1.2.0 — Dec 28 2026 (more pictures + more routines)
 - **Pictures for 293 of 304 exercises** (before: 93). 272 show the same movement; 21 show a close one and say so. New sources: Workout Guide and Open Exercise Art (CC BY-SA 4.0) and Open Exercise Illustrations (CC0). Each picture shows its credit.
 - **12 special 12-week plans:** glutes (gym / dumbbells), wide back and shoulders, chest and arms, core and posture, first pull-up, run 5K, 20 minutes, kettlebell, bands, mobility, and push/pull/legs 6 days.

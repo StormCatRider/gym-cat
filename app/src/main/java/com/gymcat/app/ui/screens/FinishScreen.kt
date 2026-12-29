@@ -4,7 +4,8 @@
 ║ "Workout finished" screen (your choices): summary stats, records   ║
 ║ (PRs), new badges, skill-ladder level-up offers ("you hit 3 × 12 —  ║
 ║ move to the next step?"), today's protein from Health Connect, and ║
-║ the Share button that makes an image card with the cat.            ║
+║ the Share button that makes an image card with the cat. The first  ║
+║ card lets you publish the workout to your timeline.                ║
 ║ ShareCard.render() draws that image with plain Android drawing.    ║
 ╚══════════════════════════════════════════════════════════════════╝
 */
@@ -79,6 +80,7 @@ fun FinishScreen(vm: MainViewModel, nav: NavHostController) {
     if (result == null) { androidx.compose.runtime.LaunchedEffect(Unit) { nav.popBackStack() }; return }
     val workout by produceState<WorkoutEntity?>(null, result.workoutId) { value = vm.repo.dao.workout(result.workoutId) }
     val sets by produceState(emptyList<SetEntity>(), result.workoutId) { value = vm.repo.dao.setsOfNow(result.workoutId) }
+    val posts by vm.posts.collectAsState()
     val handled = remember { mutableStateListOf<String>() }
     val es = vm.es
 
@@ -95,6 +97,19 @@ fun FinishScreen(vm: MainViewModel, nav: NavHostController) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatBox(stringResource(R.string.sets), result.setsDone.toString(), Modifier.weight(1f))
             StatBox(stringResource(R.string.calories), Fmt.kcal(result.kcal), Modifier.weight(1f))
+        }
+        // Publish to your timeline (phrase and/or photo)
+        val published = posts.any { it.workoutId == result.workoutId }
+        GCard {
+            Text(if (published) "✅ " + stringResource(R.string.post_done) else "💬 " + stringResource(R.string.post_ask),
+                fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = c.text)
+            if (published) TextButton(onClick = { nav.navigate("timeline") }) { Text(stringResource(R.string.motivation_open)) }
+            else {
+                Muted(stringResource(R.string.post_ask_body))
+                Button(onClick = { nav.navigate("post/${result.workoutId}") }, modifier = Modifier.padding(top = 8.dp).fillMaxWidth()) {
+                    Text(stringResource(R.string.post_add))
+                }
+            }
         }
         // Last day of a 12-week plan
         result.planDone?.let { id ->

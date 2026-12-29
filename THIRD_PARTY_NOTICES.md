@@ -1,8 +1,9 @@
-# Third-party notices — Gym Cat 1.2.0
+# Third-party notices — Gym Cat 1.3.0
 
 ## Content
 - **Exercise names, how-to text, common mistakes, programs, ladders, badges:** written originally for Gym Cat (English and Spanish). Generic exercise names, like "bench press", are common terms. Programs are generic templates and don't copy branded plans.
-- **Images:** the app icon (cat on a weight plate) and the muscle map are original vector drawings. The 39 cat illustrations in `res/drawable-nodpi/` were made by the owner with ChatGPT from original prompts ("Gym Cat" original character), checked by eye for resemblance to existing characters, logos and text. No photos or videos are bundled.
+- **Images:** the app icon (cat on a weight plate) is an original vector drawing. The 39 cat illustrations in `res/drawable-nodpi/` were made by the owner with ChatGPT from original prompts ("Gym Cat" original character), checked by eye for resemblance to existing characters, logos and text. No photos or videos are bundled.
+- **Muscle map** (`assets/muscle_map.txt`): adapted from [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) 3.2.0, Copyright (c) 2022 ELABBASSI Hicham, MIT License (full text in `assets/licenses/muscle_map_LICENSE.txt`, also inside the app). Changes: same height for all figures, shoulders split into front/side/rear, pieces renamed to Gym Cat's muscles.
 - **How-to pictures** (`ek_*`, `wg_*`, `oa_*`, `oi_*` in `res/drawable-nodpi/`): adapted from Everkinetic (Greg Priday), Workout Guide (Bryl Lim) and Open Exercise Art (Alex Mollard), all [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and Open Exercise Illustrations (CC0). The adapted CC BY-SA pictures keep that license. The credit shows under each picture and in Settings → About. Links and changes: `docs/DRAWINGS_LICENSE.md`.
 - **Sounds:** beeps come from Android's built-in `ToneGenerator`. Meows are owner-supplied. No bundled audio.
 - **Fonts:** system fonts only.

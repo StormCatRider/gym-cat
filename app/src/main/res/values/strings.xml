@@ -201,7 +201,27 @@
     <string name="step_up">Harder</string>
     <string name="history_hint">Tap a workout to see every set. Each exercise\'s full history is in the library.</string>
     <string name="delete_workout">Delete this workout?</string>
-    <string name="delete_workout_body">Its calories are also removed from Health Connect.</string>
+    <string name="delete_workout_body">Its timeline post is deleted too, and its calories are removed from Health Connect.</string>
+    <string name="timeline">Timeline</string>
+    <string name="timeline_empty_title">Your story starts here</string>
+    <string name="timeline_empty_body">Finish a workout and publish it with a phrase or a photo.</string>
+    <string name="post_new">New post</string>
+    <string name="post_edit">Edit post</string>
+    <string name="post_add">Publish to my timeline</string>
+    <string name="post_publish">Publish</string>
+    <string name="post_ask">Keep this moment?</string>
+    <string name="post_ask_body">Publish it to your timeline with a phrase or a photo. Your future self will thank you.</string>
+    <string name="post_done">Published to your timeline</string>
+    <string name="post_phrase">Your phrase</string>
+    <string name="post_phrase_hint">How do you feel? What do you want to remember?</string>
+    <string name="post_ideas">Ideas (tap one)</string>
+    <string name="post_remove_photo">Remove photo</string>
+    <string name="post_private">Only you see it. It stays on this phone and in your backups.</string>
+    <string name="post_see_workout">Workout</string>
+    <string name="post_delete">Delete this post?</string>
+    <string name="post_delete_body">Its phrase and photo are deleted. The workout stays.</string>
+    <string name="motivation_title">From your timeline</string>
+    <string name="motivation_open">See my timeline</string>
     <string name="muscle_map">Muscle map</string>
     <string name="muscle_map_hint">Darker = more sets this week (10+ = full color).</string>
     <string name="front">Front</string>
@@ -283,7 +303,7 @@
     <string name="restore_failed">That file isn\'t a Gym Cat backup.</string>
     <string name="about">About</string>
     <string name="about_privacy">No internet, no accounts, no ads, no tracking. Your data stays on this phone.</string>
-    <string name="about_notices">Exercise texts and cats are original. How-to pictures: Everkinetic (Greg Priday), Workout Guide (Bryl Lim) and Open Exercise Art (Alex Mollard), CC BY-SA 4.0, resized and recolored, and they keep that license; Open Exercise Illustrations, CC0, made with AI. QR codes by ZXing (Apache 2.0). MET values: Compendium of Physical Activities.</string>
+    <string name="about_notices">Exercise texts and cats are original. How-to pictures: Everkinetic (Greg Priday), Workout Guide (Bryl Lim) and Open Exercise Art (Alex Mollard), CC BY-SA 4.0, resized and recolored, and they keep that license; Open Exercise Illustrations, CC0, made with AI. Muscle map: react-native-body-highlighter (Hicham ELABBASSI), MIT. QR codes by ZXing (Apache 2.0). MET values: Compendium of Physical Activities.</string>
     <string name="privacy_title">How Gym Cat uses health data</string>
     <string name="privacy_body">Gym Cat only uses Health Connect if you turn it on.\n\n• Writes: calories burned for each workout, so Gym &amp; Ñam can add them to your day.\n• Reads: your body weight (for calorie estimates and the weight chart) and today\'s protein total.\n\nNothing is sent anywhere: Gym Cat has no internet access. You can turn this off any time in Settings or in Health Connect.</string>
     <string name="welcome_title">Hi! I\'m Gym Cat</string>
@@ -387,6 +407,15 @@
         <item>Hamstrings</item>
         <item>Calves</item>
         <item>Adductors</item>
+    </string-array>
+    <string-array name="post_phrases">
+        <item>Done, even though I didn\'t feel like it</item>
+        <item>One more in the bag</item>
+        <item>Stronger than last week</item>
+        <item>Today was hard, and I finished</item>
+        <item>Small steps count</item>
+        <item>I showed up for myself</item>
+        <item>Tomorrow I\'ll be glad I did this</item>
     </string-array>
     <string-array name="equipment_names">
         <item>Barbell</item>

@@ -32,6 +32,7 @@ import com.gymcat.app.data.db.CustomExerciseEntity
 import com.gymcat.app.data.db.ExercisePrefEntity
 import com.gymcat.app.data.db.MeasureEntity
 import com.gymcat.app.data.db.PhotoEntity
+import com.gymcat.app.data.db.PostEntity
 import com.gymcat.app.data.db.RoutineEntity
 import com.gymcat.app.data.db.RoutineItemEntity
 import com.gymcat.app.data.db.SetEntity
@@ -39,6 +40,7 @@ import com.gymcat.app.data.db.WorkoutEntity
 import com.gymcat.app.data.today
 import com.gymcat.app.service.WorkoutClock
 import com.gymcat.app.service.WorkoutService
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -49,6 +51,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.Locale
 
 /** Best numbers for one exercise (Progress → Records). */
@@ -84,6 +88,7 @@ class MainViewModel(private val app: GymCatApp) : ViewModel() {
     val ladders: StateFlow<Map<String, Int>> = dao.ladders().map { l -> l.associate { it.ladderId to it.step } }.state(emptyMap())
     val measures: StateFlow<List<MeasureEntity>> = dao.measures().state(emptyList())
     val photos: StateFlow<List<PhotoEntity>> = dao.photos().state(emptyList())
+    val posts: StateFlow<List<PostEntity>> = dao.posts().state(emptyList())
 
     /** App lock: true at app start; set again after 60 s in the background (see MainActivity). */
     val locked = MutableStateFlow(true)
@@ -259,7 +264,46 @@ class MainViewModel(private val app: GymCatApp) : ViewModel() {
     fun saveClass(name: String, met: Double, minutes: Int, onDone: () -> Unit) = viewModelScope.launch {
         repo.saveClass(name, met, minutes); com.gymcat.app.widget.Widgets.refresh(app); onDone()
     }
-    fun deleteWorkout(w: WorkoutEntity) = viewModelScope.launch { repo.deleteWorkout(w) }
+    /** Deletes a workout and its timeline post, if it has one. */
+    fun deleteWorkout(w: WorkoutEntity) = viewModelScope.launch {
+        dao.postOf(w.id)?.let { removePost(it) }
+        repo.deleteWorkout(w)
+    }
+
+    // Timeline
+    fun postPhotoPath(p: PostEntity): String = File(app.backup.photoDir, p.photo).path
+
+    /**
+     * Publishes the post of a workout, or saves the changes if it already had one.
+     * photoPath = "" (no photo), the photo it already had, or a new draft from the cache folder.
+     * A new draft is copied into the private photos folder; the photo it replaces is deleted.
+     */
+    fun savePost(workoutId: Long, text: String, photoPath: String, onDone: () -> Unit) = viewModelScope.launch {
+        withContext(Dispatchers.IO) {
+            val old = dao.postOf(workoutId)
+            val name = when {
+                photoPath.isBlank() -> ""
+                old != null && old.photo.isNotBlank() && photoPath == postPhotoPath(old) -> old.photo
+                else -> {
+                    val new = "t_${System.currentTimeMillis()}.jpg"
+                    val ok = runCatching { File(photoPath).copyTo(File(app.backup.photoDir, new), overwrite = true) }.isSuccess
+                    File(photoPath).delete()
+                    if (ok) new else ""
+                }
+            }
+            if (old == null) dao.insertPost(PostEntity(workoutId = workoutId, text = text.trim(), photo = name))
+            else {
+                dao.updatePost(old.copy(text = text.trim(), photo = name))
+                if (old.photo.isNotBlank() && old.photo != name) File(postPhotoPath(old)).delete()
+            }
+        }
+        onDone()
+    }
+    fun deletePost(p: PostEntity) = viewModelScope.launch { removePost(p) }
+    private suspend fun removePost(p: PostEntity) {
+        dao.deletePost(p)
+        if (p.photo.isNotBlank()) withContext(Dispatchers.IO) { File(postPhotoPath(p)).delete() }
+    }
 
     // Routines
     fun saveRoutine(r: RoutineEntity, items: List<RoutineItemEntity>, onDone: (Long) -> Unit = {}) =
