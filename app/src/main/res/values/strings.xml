@@ -283,7 +283,7 @@
     <string name="restore_failed">That file isn\'t a Gym Cat backup.</string>
     <string name="about">About</string>
     <string name="about_privacy">No internet, no accounts, no ads, no tracking. Your data stays on this phone.</string>
-    <string name="about_notices">Exercise texts and cats are original. Line drawings: Everkinetic (Greg Priday), CC BY-SA 4.0, resized and recolored; the pictures keep that license. QR codes by ZXing (Apache 2.0). MET values: Compendium of Physical Activities.</string>
+    <string name="about_notices">Exercise texts and cats are original. How-to pictures: Everkinetic (Greg Priday), Workout Guide (Bryl Lim) and Open Exercise Art (Alex Mollard), CC BY-SA 4.0, resized and recolored, and they keep that license; Open Exercise Illustrations, CC0, made with AI. QR codes by ZXing (Apache 2.0). MET values: Compendium of Physical Activities.</string>
     <string name="privacy_title">How Gym Cat uses health data</string>
     <string name="privacy_body">Gym Cat only uses Health Connect if you turn it on.\n\n• Writes: calories burned for each workout, so Gym &amp; Ñam can add them to your day.\n• Reads: your body weight (for calorie estimates and the weight chart) and today\'s protein total.\n\nNothing is sent anywhere: Gym Cat has no internet access. You can turn this off any time in Settings or in Health Connect.</string>
     <string name="welcome_title">Hi! I\'m Gym Cat</string>
@@ -308,7 +308,7 @@
     <string name="plans12_intro">Different plans for women and men, for each goal and equipment. Anyone can follow any of them.</string>
     <string name="simple_programs">Simple programs</string>
     <string name="see_plan">See the whole plan</string>
-    <string name="see_all_plans">See all 24 plans</string>
+    <string name="see_all_plans">See all 36 plans</string>
     <string name="minutes_30_45">30–45 min</string>
     <string name="about_minutes">about %1$d min</string>
     <string name="week_n">Week %1$d</string>
@@ -333,7 +333,15 @@
     <string name="before_after_empty">Do an exercise on two different days to compare.</string>
     <string name="next_plan">Choose the next plan</string>
     <string name="q_program_note">There are more 12-week plans in the Routines tab.</string>
-    <string name="drawing_credit">Drawing: %1$s</string>
+    <string name="special_plans">Special plans</string>
+    <string name="special_plans_intro">12 weeks with one clear aim.</string>
+    <string name="minutes_range">%1$d–%2$d min</string>
+    <string name="quick_routines">Quick routines</string>
+    <string name="quick_intro">One day, no plan to follow. Start now or copy one to change it.</string>
+    <string name="quick_copy">Copy to my routines</string>
+    <string name="quick_copied">Copied to My routines</string>
+    <string name="similar_move">Similar movement: follow the text below.</string>
+    <string name="drawing_credit">Picture: %1$s</string>
     <string name="no_program_free">No program — I\'ll log freely</string>
     <string name="lets_go">Let\'s go!</string>
     <string name="notif_resting">Resting</string>
@@ -412,6 +420,12 @@
         <item>New to the gym</item>
         <item>Some experience (6+ months)</item>
         <item>Experienced (2+ years)</item>
+    </string-array>
+    <string-array name="quick_gear">
+        <item>No equipment</item>
+        <item>Dumbbells</item>
+        <item>Kettlebell</item>
+        <item>Gym</item>
     </string-array>
     <string-array name="plan_blocks">
         <item>Block 1: Base</item>

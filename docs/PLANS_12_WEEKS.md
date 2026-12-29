@@ -59,10 +59,17 @@
 - **Qué lleva cada día:** función `dayLayouts`.
 - Después corre `tools/tests/run_plans_check.sh`. Para ver un plan escrito: `tools/tests/run_plans_check.sh w12_f_muscle_gym_1`.
 
-## Dibujos de los ejercicios
-93 ejercicios muestran un dibujo que alterna inicio y final. Son de **Everkinetic** (Greg Priday), licencia **CC BY-SA 4.0**: hay que dar crédito, decir qué se cambió y conservar la licencia en los dibujos.
+## Planes especiales (`core/programs/SpecialPlans.kt`)
+12 planes de 12 semanas escritos a mano, con los mismos 3 bloques y semanas ligeras: glúteo (gimnasio y mancuernas), espalda ancha y hombro, pecho y brazos, abdomen y postura, primera dominada, corre 5K, 20 minutos, pesa rusa, ligas, movilidad, y empuje/jalón/pierna de 6 días.
 
-Fuentes revisadas y descartadas:
-- **free-exercise-db / exercises.json:** dice «dominio público», pero eso solo cubre los textos; el origen de las fotos no está claro.
-- **Videos de los CDC en Wikimedia Commons:** 17 clips de fuerza, casi todos de 320 × 240, unos 75 MB.
-- **wger:** la licencia cambia en cada imagen. Podría servir después para llenar huecos, revisando una por una.
+- **Corre 5K** pasa de 8 × (1 min corriendo, 2 caminando) a 30 min seguidos en la semana 11. La progresión es criterio propio, no sale de un estudio.
+- **Primera dominada** usa la escalera de dominada: la app sugiere subir de nivel y tú confirmas.
+- **Abdomen y postura** fortalece; por sí solo no quita grasa de la panza.
+
+## Rutinas rápidas (`core/programs/QuickRoutines.kt`)
+14 rutinas de un solo día. Se empiezan al momento o se copian a "Mis rutinas" para cambiarlas.
+
+## Imágenes de los ejercicios
+293 de 304 ejercicios tienen imagen. 21 muestran un movimiento parecido y la app lo avisa. Fuentes y licencias: `docs/DRAWINGS_LICENSE.md`. Para cambiar una, edita `tools/images/prepare_drawings.py`.
+
+Sin imagen todavía: press cubano, rotación de torso en máquina, mover la olla, empujar trineo, y los estiramientos de isquios con correa, sofá, rana, aductores, durmiente, dorsal en poste y bíceps en pared.

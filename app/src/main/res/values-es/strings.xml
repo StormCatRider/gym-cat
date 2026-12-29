@@ -283,7 +283,7 @@
     <string name="restore_failed">Ese archivo no es un respaldo de Gym Cat.</string>
     <string name="about">Acerca de</string>
     <string name="about_privacy">Sin internet, sin cuentas, sin anuncios, sin rastreo. Tus datos se quedan en este teléfono.</string>
-    <string name="about_notices">Textos de ejercicios y gatos originales. Dibujos de línea: Everkinetic (Greg Priday), CC BY-SA 4.0, con tamaño y color ajustados; conservan esa licencia. Códigos QR con ZXing (Apache 2.0). Valores MET: Compendium of Physical Activities.</string>
+    <string name="about_notices">Textos de ejercicios y gatos originales. Imágenes: Everkinetic (Greg Priday), Workout Guide (Bryl Lim) y Open Exercise Art (Alex Mollard), CC BY-SA 4.0, con tamaño y color ajustados, y conservan esa licencia; Open Exercise Illustrations, CC0, hechas con IA. Códigos QR con ZXing (Apache 2.0). Valores MET: Compendium of Physical Activities.</string>
     <string name="privacy_title">Cómo usa Gym Cat los datos de salud</string>
     <string name="privacy_body">Gym Cat solo usa Health Connect si tú lo activas.\n\n• Escribe: las calorías quemadas de cada entrenamiento, para que Gym &amp; Ñam las sume a tu día.\n• Lee: tu peso corporal (para estimar calorías y la gráfica de peso) y la proteína total de hoy.\n\nNada se envía a ningún lado: Gym Cat no tiene acceso a internet. Puedes apagarlo cuando quieras en Ajustes o en Health Connect.</string>
     <string name="welcome_title">¡Hola! Soy Gym Cat</string>
@@ -308,7 +308,7 @@
     <string name="plans12_intro">Planes distintos para mujer y hombre, por objetivo y equipo. Cualquiera puede seguir el que quiera.</string>
     <string name="simple_programs">Programas sencillos</string>
     <string name="see_plan">Ver el plan completo</string>
-    <string name="see_all_plans">Ver los 24 planes</string>
+    <string name="see_all_plans">Ver los 36 planes</string>
     <string name="minutes_30_45">30 a 45 min</string>
     <string name="about_minutes">unos %1$d min</string>
     <string name="week_n">Semana %1$d</string>
@@ -333,7 +333,15 @@
     <string name="before_after_empty">Haz un ejercicio en dos días distintos para comparar.</string>
     <string name="next_plan">Elegir el siguiente plan</string>
     <string name="q_program_note">Hay más planes de 12 semanas en la pestaña Rutinas.</string>
-    <string name="drawing_credit">Dibujo: %1$s</string>
+    <string name="special_plans">Planes especiales</string>
+    <string name="special_plans_intro">12 semanas con un objetivo concreto.</string>
+    <string name="minutes_range">%1$d a %2$d min</string>
+    <string name="quick_routines">Rutinas rápidas</string>
+    <string name="quick_intro">Un solo día, sin seguir un plan. Empieza ya o copia una para cambiarla.</string>
+    <string name="quick_copy">Copiar a mis rutinas</string>
+    <string name="quick_copied">Copiada a Mis rutinas</string>
+    <string name="similar_move">Movimiento parecido: guíate por el texto de abajo.</string>
+    <string name="drawing_credit">Imagen: %1$s</string>
     <string name="no_program_free">Sin programa — registro libre</string>
     <string name="lets_go">¡Vamos!</string>
     <string name="notif_resting">Descansando</string>
@@ -412,6 +420,12 @@
         <item>Nuevo en el gimnasio</item>
         <item>Algo de experiencia (6+ meses)</item>
         <item>Con experiencia (2+ años)</item>
+    </string-array>
+    <string-array name="quick_gear">
+        <item>Sin equipo</item>
+        <item>Mancuernas</item>
+        <item>Pesa rusa</item>
+        <item>Gimnasio</item>
     </string-array>
     <string-array name="plan_blocks">
         <item>Bloque 1: Base</item>

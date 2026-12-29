@@ -79,6 +79,31 @@ fun main(args: Array<String>) {
             }
         }
     }
+    // Special plans and one-day routines
+    fun item(where: String, x: TemplateItem) {
+        val e = lib[real(x.exerciseId)]; need(e != null) { "$where unknown ${x.exerciseId}" }; if (e == null) return
+        if (!x.exerciseId.startsWith("ladder:")) {
+            need((e.mode == LogMode.HOLD || e.mode == LogMode.STRETCH) == (x.holdSec > 0)) { "$where hold ${x.exerciseId}" }
+            need((e.mode == LogMode.CARDIO) == (x.minutes > 0)) { "$where cardio ${x.exerciseId}" }
+        }
+        need(x.sets in 1..5 && (x.minutes > 0 || x.holdSec > 0 || (x.repMin in 1..x.repMax && x.repMax <= 30))) { "$where dose ${x.exerciseId}" }
+    }
+    fun day(where: String, items: List<TemplateItem>) {
+        items.forEach { item(where, it) }
+        need(items.map { it.exerciseId }.distinct().size == items.size) { "$where repeated ${items.map { it.exerciseId }}" }
+        items.filter { it.superset != 0 }.groupBy { it.superset }.forEach { (g, l) -> need(l.size == 2 && items.indexOf(l[1]) == items.indexOf(l[0]) + 1) { "$where pair $g" } }
+    }
+    need(SpecialPlans.all.size == 12) { "12 special" }
+    for (p in SpecialPlans.all) {
+        need(p.weeks == 12 && p.days.size == 12 * p.daysPerWeek && Programs.byId(p.id) === p) { "${p.id} size" }
+        p.days.forEachIndexed { i, d -> day("${p.id} $i", d.items); need(d.nameEs.startsWith("Sem ${Plans12.weekOf(i, p.daysPerWeek)} ")) { "${p.id} name" }
+            need(d.light == Plans12.isLight(Plans12.weekOf(i, p.daysPerWeek))) { "${p.id} light" } }
+        val r = Plans12.minuteRange(p); println("${p.id}: ${r.first}-${r.last} min")
+        need(r.first >= 12 && r.last <= 55) { "${p.id} $r" }
+    }
+    println(QuickRoutines.all.joinToString { it.id + " " + it.minutes })
+    need(QuickRoutines.all.map { it.id }.distinct().size == 14) { "quick" }
+    QuickRoutines.all.forEach { day(it.id, it.items); need(it.minutes in 5..45) { it.id } }
     need(Plans12.weekOf(16, 4) == 5 && Plans12.weekOf(15, 4) == 4) { "weekOf" }
     need(Plans12.recommend(Sex.MALE, Goal.MUSCLE, EquipmentAccess.FULL_GYM, Level.ADVANCED, 4).daysPerWeek == 4) { "recommend" }
     // Summary: day 1 100×10 (133.3) → week 11 120×8 (152). A light week with a bigger number must not count.
@@ -89,7 +114,7 @@ fun main(args: Array<String>) {
     need(s.changes.single().let { it.before.toInt() == 133 && it.after == 152.0 }) { "summary change ${s.changes}" }
     need(s.weeklyVolume[0] == 1000.0 && s.weeklyVolume[10] == 960.0) { "weekly volume" }
     need(!PlanMath.earnsBadge(26, 36) && PlanMath.earnsBadge(27, 36)) { "badge" }
-    if (args.size > 1) for (id in args.drop(1)) Plans12.byId(id)!!.let { q -> println("\n== ${q.nameEs} (${q.daysPerWeek} d)"); listOf(0, 4, 8).forEach { w ->
+    if (args.size > 1) for (id in args.drop(1)) Programs.byId(id)!!.let { q -> println("\n== ${q.nameEs} (${q.daysPerWeek} d)"); listOf(0, 4, 8).forEach { w ->
         q.days.subList(w * q.daysPerWeek, (w + 1) * q.daysPerWeek).forEach { d -> println("${d.nameEs} [${Plans12.minutes(d)} min]: " + d.items.joinToString { x -> "${x.exerciseId} ${x.sets}×" + (if (x.minutes > 0) "${x.minutes}min" else if (x.holdSec > 0) "${x.holdSec}s" else "${x.repMin}-${x.repMax}") + (if (x.superset > 0) "⇄${x.superset}" else "") }) } } }
     println(if (bad == 0) "ALL $checks PLAN CHECKS PASSED" else "$bad FAILED of $checks"); if (bad > 0) kotlin.system.exitProcess(1)
 }

@@ -191,6 +191,10 @@ class MainViewModel(private val app: GymCatApp) : ViewModel() {
     fun startProgramDay(deload: Boolean = false, onStarted: () -> Unit) = viewModelScope.launch {
         afterStart(repo.startProgramDay(es, deload)); onStarted()
     }
+    fun startQuick(q: com.gymcat.app.core.programs.QuickRoutine, onStarted: () -> Unit) = viewModelScope.launch {
+        afterStart(repo.startQuick(q, es)); onStarted()
+    }
+    fun copyQuick(q: com.gymcat.app.core.programs.QuickRoutine, onDone: () -> Unit) = viewModelScope.launch { repo.copyQuick(q, es); onDone() }
     fun startPlan(title: String, plan: List<PlanItem>, onStarted: () -> Unit) = viewModelScope.launch {
         afterStart(repo.startWorkout(title, plan)); onStarted()
     }

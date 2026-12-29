@@ -1,9 +1,9 @@
-# Third-party notices — Gym Cat 1.1.0
+# Third-party notices — Gym Cat 1.2.0
 
 ## Content
 - **Exercise names, how-to text, common mistakes, programs, ladders, badges:** written originally for Gym Cat (English and Spanish). Generic exercise names, like "bench press", are common terms. Programs are generic templates and don't copy branded plans.
 - **Images:** the app icon (cat on a weight plate) and the muscle map are original vector drawings. The 39 cat illustrations in `res/drawable-nodpi/` were made by the owner with ChatGPT from original prompts ("Gym Cat" original character), checked by eye for resemblance to existing characters, logos and text. No photos or videos are bundled.
-- **Line drawings:** `res/drawable-nodpi/ek_*.webp` (186 pictures, 93 exercises) are adapted from [Everkinetic](https://github.com/everkinetic/data) by Greg Priday, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes: same canvas for both positions, resized, background removed, recolored, saved as WebP. The adapted pictures keep CC BY-SA 4.0. The credit shows under each moving drawing and in Settings → About. See `docs/DRAWINGS_LICENSE.md`.
+- **How-to pictures** (`ek_*`, `wg_*`, `oa_*`, `oi_*` in `res/drawable-nodpi/`): adapted from Everkinetic (Greg Priday), Workout Guide (Bryl Lim) and Open Exercise Art (Alex Mollard), all [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and Open Exercise Illustrations (CC0). The adapted CC BY-SA pictures keep that license. The credit shows under each picture and in Settings → About. Links and changes: `docs/DRAWINGS_LICENSE.md`.
 - **Sounds:** beeps come from Android's built-in `ToneGenerator`. Meows are owner-supplied. No bundled audio.
 - **Fonts:** system fonts only.
 

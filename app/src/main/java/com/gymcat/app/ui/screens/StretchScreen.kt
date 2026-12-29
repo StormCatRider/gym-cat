@@ -54,6 +54,7 @@ import com.gymcat.app.R
 import com.gymcat.app.ui.Fmt
 import com.gymcat.app.ui.MainViewModel
 import com.gymcat.app.ui.components.CatArt
+import com.gymcat.app.ui.components.ExerciseArt
 import com.gymcat.app.ui.components.GCard
 import com.gymcat.app.ui.components.Muted
 import com.gymcat.app.ui.components.Stepper
@@ -112,7 +113,7 @@ fun StretchScreen(vm: MainViewModel, nav: NavHostController) {
                 GCard {
                     Muted(stringResource(R.string.round_of, index + 1, list.size))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        CatArt(e?.catArt, e?.emoji ?: "🧘", 96.dp)
+                        ExerciseArt(e?.id, e?.catArt, e?.emoji ?: "🧘", 96.dp)
                         Text(vm.exName(id), Modifier.padding(start = 8.dp), fontWeight = FontWeight.Bold, fontSize = 20.sp, color = c.text)
                     }
                     Text(Fmt.duration(left.toLong()), fontSize = 60.sp, fontWeight = FontWeight.Bold, color = c.text)

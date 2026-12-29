@@ -10,7 +10,10 @@
 ║                        week to open it.                            ║
 ║  • PlanSummaryScreen — days done, time, weight per week and how    ║
 ║                        your exercises changed.                     ║
-║ The plans themselves are made in core/programs/Plans12.kt.         ║
+║  • QuickScreen       — one-day routines: start now, or copy to     ║
+║                        "My routines".                              ║
+║ The plans themselves are made in core/programs (Plans12.kt,        ║
+║ SpecialPlans.kt, QuickRoutines.kt).                                ║
 ╚══════════════════════════════════════════════════════════════════╝
 */
 package com.gymcat.app.ui.screens
@@ -62,6 +65,9 @@ import com.gymcat.app.core.programs.Plans12
 import com.gymcat.app.core.programs.Program
 import com.gymcat.app.core.programs.ProgramDay
 import com.gymcat.app.core.programs.Programs
+import com.gymcat.app.core.programs.QuickGear
+import com.gymcat.app.core.programs.QuickRoutines
+import com.gymcat.app.core.programs.SpecialPlans
 import com.gymcat.app.core.programs.TemplateItem
 import com.gymcat.app.data.AppSettings
 import com.gymcat.app.ui.Fmt
@@ -69,6 +75,7 @@ import com.gymcat.app.ui.MainViewModel
 import com.gymcat.app.ui.components.Cat
 import com.gymcat.app.ui.components.CatArt
 import com.gymcat.app.ui.components.ColumnChart
+import com.gymcat.app.ui.components.ExerciseArt
 import com.gymcat.app.ui.components.GCard
 import com.gymcat.app.ui.components.Muted
 import com.gymcat.app.ui.components.Pill
@@ -139,6 +146,19 @@ fun PlansScreen(vm: MainViewModel, nav: NavHostController) {
                 Muted(stringResource(R.string.days_per_week_n, p.daysPerWeek) + " · " + stringResource(R.string.minutes_30_45))
             }
         }
+        // ── Plans with one aim. The filters above don't change this list.
+        item { SectionTitle(stringResource(R.string.special_plans)); Muted(stringResource(R.string.special_plans_intro), Modifier.padding(start = 4.dp)) }
+        items(SpecialPlans.all, key = { it.id }) { p ->
+            val range = Plans12.minuteRange(p)
+            GCard(onClick = { nav.navigate("plan/${p.id}") }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(p.name(es), Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = c.text)
+                    if (states.any { it.programId == p.id && it.active }) Pill(stringResource(R.string.active), c.good)
+                }
+                Muted(p.desc(es))
+                Muted(stringResource(R.string.days_per_week_n, p.daysPerWeek) + " · " + stringResource(R.string.minutes_range, range.first, range.last))
+            }
+        }
         item { Spacer(Modifier.height(24.dp)) }
     }
 }
@@ -157,9 +177,10 @@ fun PlanDetailScreen(vm: MainViewModel, nav: NavHostController, id: String) {
     val c = GymColors.current
     val states by vm.programs.collectAsState()
     val active by vm.active.collectAsState()
-    val plan = Plans12.byId(id)
+    val plan = Programs.byId(id)?.takeIf { it.weeks > 0 }
     if (plan == null) { Muted("?"); return }
     val es = vm.es
+    val range = remember(id) { Plans12.minuteRange(plan) }
     val st = states.firstOrNull { it.programId == id }
     val next = st?.nextDay ?: 0
     val isActive = st?.active == true
@@ -180,7 +201,7 @@ fun PlanDetailScreen(vm: MainViewModel, nav: NavHostController, id: String) {
         }
         item {
             GCard {
-                Text(stringResource(R.string.days_per_week_n, plan.daysPerWeek) + " · " + stringResource(R.string.minutes_30_45),
+                Text(stringResource(R.string.days_per_week_n, plan.daysPerWeek) + " · " + stringResource(R.string.minutes_range, range.first, range.last),
                     fontWeight = FontWeight.SemiBold, color = c.text)
                 if (halfway) { Spacer(Modifier.height(6.dp)); PlanProgress(plan, next) }
                 Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -246,17 +267,25 @@ private fun PlanDay(vm: MainViewModel, d: ProgramDay, done: Boolean) {
     Muted(stringResource(R.string.about_minutes, Plans12.minutes(d)) + (effort?.let { " · RPE " + Fmt.num(it) } ?: ""), size = 12)
     d.items.forEachIndexed { i, x ->
         val sets = if (d.light && x.minutes == 0) Plans12.lightSets(x.sets) else x.sets
-        val dose = when {
-            x.minutes > 0 -> "${x.minutes} min"
-            x.holdSec > 0 -> "$sets × ${x.holdSec} s"
-            x.repMin == x.repMax -> "$sets × ${x.repMax}"
-            else -> "$sets × ${x.repMin}–${x.repMax}"
-        }
-        val pair = x.superset != 0 && d.items.getOrNull(i + 1)?.superset == x.superset
-        Row(Modifier.fillMaxWidth().padding(top = 3.dp)) {
-            Text(itemName(vm, x) + if (pair) "  ⇄" else "", Modifier.weight(1f), color = c.text, fontSize = 14.sp)
-            Muted(dose)
-        }
+        ItemRow(vm, x, sets, pair = x.superset != 0 && d.items.getOrNull(i + 1)?.superset == x.superset)
+    }
+}
+
+/** "Bench press ⇄        3 × 8–10" with its little picture. */
+@Composable
+private fun ItemRow(vm: MainViewModel, x: TemplateItem, sets: Int, pair: Boolean) {
+    val c = GymColors.current
+    val e = vm.ex(x.exerciseId)
+    val dose = when {
+        x.minutes > 0 -> "${x.minutes} min"
+        x.holdSec > 0 -> "$sets × ${x.holdSec} s"
+        x.repMin == x.repMax -> "$sets × ${x.repMax}"
+        else -> "$sets × ${x.repMin}–${x.repMax}"
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (e != null) ExerciseArt(e.id, e.catArt, e.emoji, 34.dp)
+        Text(itemName(vm, x) + if (pair) "  ⇄" else "", Modifier.weight(1f).padding(horizontal = 8.dp), color = c.text, fontSize = 14.sp)
+        Muted(dose)
     }
 }
 
@@ -265,7 +294,7 @@ private fun PlanDay(vm: MainViewModel, d: ProgramDay, done: Boolean) {
 fun PlanSummaryScreen(vm: MainViewModel, nav: NavHostController, id: String) {
     val c = GymColors.current
     val s by vm.settings.collectAsState()
-    val plan = Plans12.byId(id)
+    val plan = Programs.byId(id)?.takeIf { it.weeks > 0 }
     if (plan == null) { Muted("?"); return }
     val sum by produceState<PlanSummary?>(null, id) { value = vm.repo.planSummary(id) }
     val states by vm.programs.collectAsState()
@@ -317,5 +346,42 @@ fun PlanSummaryScreen(vm: MainViewModel, nav: NavHostController, id: String) {
             OutlinedButton(onClick = { nav.navigate("home") { popUpTo("home") { inclusive = true } } }) { Text(stringResource(R.string.tab_home)) }
         }
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+// ───────────────────────── 4. one-day routines ─────────────────────────
+@Composable
+fun QuickScreen(vm: MainViewModel, nav: NavHostController) {
+    val c = GymColors.current
+    val es = vm.es
+    val active by vm.active.collectAsState()
+    var gear by rememberSaveable { mutableStateOf(-1) }               // -1 = all
+    var open by rememberSaveable { mutableStateOf("") }               // id of the card that shows its exercises
+    val copied = stringResource(R.string.quick_copied)
+
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            TextButton(onClick = { nav.popBackStack() }) { Text("‹ " + stringResource(R.string.back)) }
+            Text(stringResource(R.string.quick_routines), fontWeight = FontWeight.Bold, fontSize = 24.sp, color = c.text)
+            Muted(stringResource(R.string.quick_intro))
+            FilterRow(stringArrayResource(R.array.quick_gear).toList(), gear) { gear = it }
+        }
+        items(QuickRoutines.all.filter { gear == -1 || it.gear == QuickGear.entries[gear] }, key = { it.id }) { q ->
+            GCard(onClick = { open = if (open == q.id) "" else q.id }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(q.emoji + " " + q.name(es), Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = c.text)
+                    Muted(stringResource(R.string.about_minutes, q.minutes))
+                }
+                Muted(q.note(es))
+                if (open == q.id) {
+                    q.items.forEachIndexed { i, x -> ItemRow(vm, x, x.sets, pair = x.superset != 0 && q.items.getOrNull(i + 1)?.superset == x.superset) }
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { vm.startQuick(q) { nav.navigate("workout") } }, enabled = active == null) { Text(stringResource(R.string.start)) }
+                        OutlinedButton(onClick = { vm.copyQuick(q) { vm.toast.value = copied } }) { Text(stringResource(R.string.quick_copy)) }
+                    }
+                }
+            }
+        }
+        item { Spacer(Modifier.height(24.dp)) }
     }
 }

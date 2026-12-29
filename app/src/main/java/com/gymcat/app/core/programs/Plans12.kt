@@ -299,7 +299,11 @@ object Plans12 {
     /** Done one side at a time, so a set takes twice as long. */
     val perSide = setOf("db_lunge_walking", "db_reverse_lunge", "db_bulgarian", "smith_bulgarian", "db_step_up", "lateral_lunge",
         "db_row_one_arm", "db_rdl_single", "single_leg_hip_thrust", "sq_bulgarian_bw", "sq_shrimp", "side_plank", "side_plank_dip",
-        "bird_dog", "cable_glute_kickback", "calf_raise_single_db", "pallof_press", "cable_woodchop", "pushdown_single", "concentration_curl")
+        "bird_dog", "cable_glute_kickback", "calf_raise_single_db", "pallof_press", "cable_woodchop", "pushdown_single", "concentration_curl",
+        "copenhagen_plank", "band_pallof", "kb_press", "kb_row", "kb_clean", "kb_windmill", "turkish_getup",
+        "st_hip_flexor", "st_hamstring_seated", "st_pigeon", "st_figure4", "st_quad_standing", "st_calf_wall", "st_thoracic_open_book", "st_chest_doorway",
+        "st_cross_body_shoulder", "st_triceps_overhead", "st_lat_side_bend", "st_neck_side", "st_worlds_greatest", "st_9090", "st_spinal_twist",
+        "st_ankle_knee_wall", "st_wrist_flexor", "st_glute_seated")
     private val barbell = setOf("bb_back_squat", "bb_deadlift", "sumo_deadlift", "trap_bar_deadlift", "bb_rdl", "bb_hip_thrust",
         "bb_bench_press", "bb_incline_press", "bb_ohp", "bb_row", "smith_squat")
     /** Easy with only body weight → more reps. */
@@ -390,6 +394,12 @@ object Plans12 {
 
     /** Light week: half the sets, rounded up (same rule as StrengthMath.deloadSets). */
     fun lightSets(sets: Int) = ceil(sets / 2.0).toInt().coerceAtLeast(1)
+
+    /** Shortest and longest normal day of a plan, for "30–45 min". Light weeks are left out. */
+    fun minuteRange(p: Program): IntRange {
+        val m = p.days.filter { !it.light }.map { minutes(it) }
+        return m.min()..m.max()
+    }
 
     /** Changes the number of sets until the day takes 30–45 minutes. */
     private fun fit(items: List<TemplateItem>): List<TemplateItem> {

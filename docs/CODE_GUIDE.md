@@ -50,8 +50,10 @@ This guide explains how the app is put together, where everything lives, and how
 | `core/calc/Badges.kt` | Badge list and rules |
 | `core/programs/Programs.kt` | 4 simple programs + 7 skill ladders |
 | `core/programs/Plans12.kt` | The 24 twelve-week plans |
+| `core/programs/SpecialPlans.kt` | 12 special plans (glutes, 5K, first pull-up…) |
+| `core/programs/QuickRoutines.kt` | 14 one-day routines |
 | `core/programs/PlanMath.kt` | Numbers of the 12-week summary |
-| `core/model/Drawings.kt` | Which line drawing each exercise uses |
+| `core/model/Drawings.kt` | Which picture each exercise uses, and its credit |
 | `ui/screens/PlansScreen.kt` | Plans: list with filters, whole plan, summary |
 | `core/csv/Csv.kt` | CSV read/write + date conversion |
 | `data/db/` | Tables (`Entities.kt`), questions (`GymDao.kt`), database file (`GymDatabase.kt`) |

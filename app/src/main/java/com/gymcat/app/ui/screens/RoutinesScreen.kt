@@ -66,7 +66,6 @@ import androidx.core.content.FileProvider
 import androidx.navigation.NavHostController
 import com.gymcat.app.R
 import com.gymcat.app.core.model.LogMode
-import com.gymcat.app.core.programs.Plans12
 import com.gymcat.app.core.programs.Programs
 import com.gymcat.app.data.db.RoutineItemEntity
 import com.gymcat.app.ui.Fmt
@@ -112,7 +111,7 @@ fun RoutinesScreen(vm: MainViewModel, nav: NavHostController) {
         }
         // ── 12-week plans: the one you follow, or your suggested one
         item {
-            val mine = program?.let { Plans12.byId(it.programId) }
+            val mine = program?.let { Programs.byId(it.programId) }?.takeIf { it.weeks > 0 }
             SectionTitle(stringResource(R.string.plans12))
             GCard {
                 if (mine != null) {
@@ -130,6 +129,13 @@ fun RoutinesScreen(vm: MainViewModel, nav: NavHostController) {
                     TextButton(onClick = { nav.navigate("plan/${best.id}") }) { Text(stringResource(R.string.see_plan)) }
                 }
                 OutlinedButton(onClick = { nav.navigate("plans") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.see_all_plans)) }
+            }
+        }
+        // ── One-day routines
+        item {
+            GCard(onClick = { nav.navigate("quick") }) {
+                Text("⚡ " + stringResource(R.string.quick_routines), fontWeight = FontWeight.SemiBold, color = c.text)
+                Muted(stringResource(R.string.quick_intro))
             }
         }
         item { SectionTitle(stringResource(R.string.simple_programs)) }

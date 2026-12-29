@@ -203,10 +203,12 @@ check("calisthenics count", sum(1 for e in ex if e["type"] == "CALISTHENICS") >=
 raw = 100 * (1 + (12 + 2) / 30) / (1 + (8 + 2.5) / 30)
 check("convertLoad", 5 * int(raw / 5 + 0.5), 110)
 draw = open(os.path.join(ROOT, "app/src/main/java/com/gymcat/app/core/model/Drawings.kt"), encoding="utf-8").read()
-pairs = re.findall(r'"([a-z0-9_]+)" to "(ek_\d{4})",', draw)
-check("93 drawings", len(pairs), 93)
-check("drawings point to real exercises", [k for k, _ in pairs if k not in {e["id"] for e in ex}], [])
-check("drawing files exist", [v for _, v in pairs for x in "ab" if not os.path.exists(os.path.join(ROOT, "app/src/main/res/drawable-nodpi", f"{v}_{x}.webp"))], [])
+pairs = re.findall(r'"([a-z0-9_]+)" to Drawing\("([a-z0-9_]+)", (\d)(, similar = true)?\),', draw)
+check("293 pictures", len(pairs), 293)
+check("21 marked as similar", sum(1 for p in pairs if p[3]), 21)
+check("pictures point to real exercises", [p[0] for p in pairs if p[0] not in {e["id"] for e in ex}], [])
+check("one picture per exercise", len({p[0] for p in pairs}), 293)
+check("picture files exist", [n for _, n, k, _ in pairs for x in "abc"[:int(k)] if not os.path.exists(os.path.join(ROOT, "app/src/main/res/drawable-nodpi", f"{n}_{x}.webp"))], [])
 
 # ── Program / ladder ids exist
 ids = {e["id"] for e in ex}

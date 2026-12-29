@@ -5,7 +5,7 @@
 ║  • GCard        — rounded 28 dp card (Gym & Ñam family look)        ║
 ║  • CatArt       — shows a Gym Cat drawing if you added it, else an  ║
 ║                   emoji (so the app works before images exist)      ║
-║  • ExerciseArt  — picture of an exercise: cat, else line drawing,   ║
+║  • ExerciseArt  — picture of an exercise: cat, else how-to picture, ║
 ║                   else emoji                                        ║
 ║  • DrawingLoop  — the drawing "moving" between its two positions    ║
 ║  • Stepper      — big  −  value  +  control for weights and reps    ║
@@ -139,43 +139,45 @@ fun CatArt(name: String?, fallback: String, size: Dp, modifier: Modifier = Modif
     }
 }
 
-/**
- * Small picture of an exercise. Order: Gym Cat drawing → Everkinetic line drawing → emoji.
- * The line drawing sits on a light tile because its lines are dark.
- */
+/** Same background as the gray 3D figures, so the tile has no visible edge. */
+val PhotoTileDark = Color(0xFF08090B)
+
+/** Small picture of an exercise. Order: Gym Cat drawing → how-to picture → emoji. */
 @SuppressLint("DiscouragedApi")
 @Composable
 fun ExerciseArt(exerciseId: String?, catArt: String?, emoji: String, size: Dp, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
-    val drawing = if (catArt == null) Drawings.of(exerciseId) else null
-    val id = if (drawing == null) 0 else ctx.resources.getIdentifier(drawing + "_b", "drawable", ctx.packageName)
-    if (id == 0) CatArt(catArt, emoji, size, modifier)
-    else Box(modifier.size(size).clip(RoundedCornerShape(size * 0.22f)).background(CatTileLight).padding(size * 0.04f)) {
+    val d = if (catArt == null) Drawings.of(exerciseId) else null
+    val id = if (d == null) 0 else ctx.resources.getIdentifier(d.icon, "drawable", ctx.packageName)
+    if (d == null || id == 0) CatArt(catArt, emoji, size, modifier)
+    else Box(modifier.size(size).clip(RoundedCornerShape(size * 0.22f)).background(if (d.dark) PhotoTileDark else CatTileLight).padding(size * 0.04f)) {
         Image(painterResource(id), contentDescription = null, modifier = Modifier.fillMaxSize())
     }
 }
 
 /**
- * How-to drawing that alternates start ↔ end every 1.1 seconds, like a very short video.
- * Tap it to pause. Shows nothing when the exercise has no drawing.
- * The credit line is required by the license (CC BY-SA 4.0).
+ * How-to picture that changes position every 1.1 seconds, like a very short video.
+ * Tap it to pause. With a single position (holds, stretches) it stays still.
+ * Shows nothing when the exercise has no picture.
+ * The credit line is required by most licenses; "similar" ones say so.
  */
 @SuppressLint("DiscouragedApi")
 @Composable
 fun DrawingLoop(exerciseId: String, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
-    val name = Drawings.of(exerciseId) ?: return
-    val start = ctx.resources.getIdentifier(name + "_a", "drawable", ctx.packageName)
-    val end = ctx.resources.getIdentifier(name + "_b", "drawable", ctx.packageName)
-    if (start == 0 || end == 0) return
-    var second by remember(name) { mutableStateOf(false) }
-    var playing by remember(name) { mutableStateOf(true) }
-    LaunchedEffect(name, playing) { while (playing) { kotlinx.coroutines.delay(1100); second = !second } }
+    val d = Drawings.of(exerciseId) ?: return
+    val ids = d.files.map { ctx.resources.getIdentifier(it, "drawable", ctx.packageName) }
+    if (ids.any { it == 0 }) return
+    var step by remember(d.name) { mutableStateOf(0) }
+    var playing by remember(d.name) { mutableStateOf(true) }
+    val moves = ids.size > 1
+    LaunchedEffect(d.name, playing) { while (playing && moves) { kotlinx.coroutines.delay(1100); step = (step + 1) % ids.size } }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(260.dp).clip(RoundedCornerShape(28.dp)).background(CatTileLight).clickable { playing = !playing }.padding(10.dp)) {
-            Image(painterResource(if (second) end else start), contentDescription = stringResource(R.string.how_to), modifier = Modifier.fillMaxSize())
+        Box(Modifier.size(260.dp).clip(RoundedCornerShape(28.dp)).background(if (d.dark) PhotoTileDark else CatTileLight).clickable { playing = !playing }.padding(10.dp)) {
+            Image(painterResource(ids[step]), contentDescription = stringResource(R.string.how_to), modifier = Modifier.fillMaxSize())
         }
-        Muted((if (playing) "⏸ " else "▶ ") + stringResource(R.string.drawing_credit, Drawings.CREDIT), Modifier.padding(top = 4.dp), size = 11)
+        if (d.similar) Muted("≈ " + stringResource(R.string.similar_move), Modifier.padding(top = 4.dp), size = 12)
+        Muted((if (!moves) "" else if (playing) "⏸ " else "▶ ") + stringResource(R.string.drawing_credit, d.credit), Modifier.padding(top = 4.dp), size = 11)
     }
 }
 

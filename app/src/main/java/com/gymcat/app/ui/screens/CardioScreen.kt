@@ -62,7 +62,7 @@ import com.gymcat.app.service.WorkoutClock
 import com.gymcat.app.service.WorkoutService
 import com.gymcat.app.ui.Fmt
 import com.gymcat.app.ui.MainViewModel
-import com.gymcat.app.ui.components.CatArt
+import com.gymcat.app.ui.components.ExerciseArt
 import com.gymcat.app.ui.components.GCard
 import com.gymcat.app.ui.components.Muted
 import com.gymcat.app.ui.components.RouteView
@@ -93,7 +93,7 @@ fun CardioScreen(vm: MainViewModel, nav: NavHostController, mode: String) {
         }
         GCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CatArt(e?.catArt, e?.emoji ?: "🏃", 48.dp)
+                ExerciseArt(e?.id, e?.catArt, e?.emoji ?: "🏃", 48.dp)
                 Text(vm.exName(exId), Modifier.weight(1f).padding(start = 8.dp), fontWeight = FontWeight.SemiBold, color = c.text)
                 TextButton(onClick = { vm.pickMode.value = "cardio"; nav.navigate("library") }) { Text(stringResource(R.string.change)) }
             }

@@ -75,6 +75,7 @@ import com.gymcat.app.ui.screens.PrivacyScreen
 import com.gymcat.app.ui.screens.ProgressScreen
 import com.gymcat.app.ui.screens.QrScanScreen
 import com.gymcat.app.ui.screens.QrShowScreen
+import com.gymcat.app.ui.screens.QuickScreen
 import com.gymcat.app.ui.screens.RoutineEditorScreen
 import com.gymcat.app.ui.screens.RoutinesScreen
 import com.gymcat.app.ui.screens.SettingsScreen
@@ -211,6 +212,7 @@ fun AppRoot(vm: MainViewModel, shared: String?, startNext: Boolean, onStartHandl
             composable("history") { HistoryScreen(vm, nav) }
             composable("workoutDetail/{id}") { WorkoutDetailScreen(vm, nav, it.arguments?.getString("id")?.toLongOrNull() ?: 0) }
             composable("qr/{rid}") { QrShowScreen(vm, nav, it.arguments?.getString("rid")?.toLongOrNull() ?: 0) }
+            composable("quick") { QuickScreen(vm, nav) }
             composable("plans") { PlansScreen(vm, nav) }
             composable("plan/{id}") { PlanDetailScreen(vm, nav, it.arguments?.getString("id") ?: "") }
             composable("planSummary/{id}") { PlanSummaryScreen(vm, nav, it.arguments?.getString("id") ?: "") }

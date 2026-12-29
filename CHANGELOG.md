@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 — Dec 28 2026 (more pictures + more routines)
+- **Pictures for 293 of 304 exercises** (before: 93). 272 show the same movement; 21 show a close one and say so. New sources: Workout Guide and Open Exercise Art (CC BY-SA 4.0) and Open Exercise Illustrations (CC0). Each picture shows its credit.
+- **12 special 12-week plans:** glutes (gym / dumbbells), wide back and shoulders, chest and arms, core and posture, first pull-up, run 5K, 20 minutes, kettlebell, bands, mobility, and push/pull/legs 6 days.
+- **14 quick routines** for one day, with a filter by equipment. Start one now or copy it to "My routines".
+- **Fixed 39 exercise texts** that described a different movement (for example, single-leg hip thrust had the squat text).
+- The whole-plan screen shows a small picture next to each exercise.
+- Cardio minutes now follow the plan instead of repeating last time's.
+- The database didn't change.
+
 ## 1.1.0 — Dec 28 2026 (12-week plans + drawings)
 - **24 twelve-week plans:** women / men × strength, muscle, fat loss, fitness × gym, dumbbells, body weight. Level sets the days (3, 4 or 5) and sets. Three 4-week blocks, a light week at the end of each, 30–45 min days. See `docs/PLANS_12_WEEKS.md`.
 - **In the app:** filters with a suggested plan, the whole plan before you start, week and block on Home and Routines, pause and continue where you were, a summary (days, weight per week, first day against now) and a new badge for doing at least 75 % of the days.

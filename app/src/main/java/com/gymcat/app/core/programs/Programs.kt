@@ -149,8 +149,8 @@ object Programs {
         ),
     )
 
-    /** Finds a simple program or a 12-week plan. */
-    fun byId(id: String?): Program? = all.firstOrNull { it.id == id } ?: Plans12.byId(id)
+    /** Finds a simple program, one of the 24 plans or a special plan. */
+    fun byId(id: String?): Program? = all.firstOrNull { it.id == id } ?: Plans12.byId(id) ?: SpecialPlans.byId(id)
 
     // ── Skill ladders. Target to move up = all working sets reach the reps (or seconds).
     val ladders: List<Ladder> = listOf(

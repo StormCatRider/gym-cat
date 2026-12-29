@@ -181,7 +181,7 @@ class Repository(
                 },
                 seconds = when (e.mode) {
                     LogMode.HOLD, LogMode.STRETCH -> (if (p.fitRange) prev?.seconds?.let { max(it, p.holdSec) } else prev?.seconds)?.takeIf { it > 0 } ?: p.holdSec.takeIf { it > 0 } ?: 30
-                    LogMode.CARDIO -> (prev?.seconds?.takeIf { it > 0 } ?: (p.minutes.takeIf { it > 0 } ?: 20) * 60)
+                    LogMode.CARDIO -> (prev?.seconds?.takeIf { it > 0 && !p.fitRange } ?: (p.minutes.takeIf { it > 0 } ?: 20) * 60)
                     else -> 0
                 },
                 miles = if (e.mode == LogMode.CARDIO) prev?.miles ?: 0.0 else 0.0,
@@ -190,6 +190,17 @@ class Repository(
         }
         return out.mapIndexed { i, s -> s.copy(setIndex = i + 1) }
     }
+
+    /** One-day routine: start it now. */
+    suspend fun startQuick(q: com.gymcat.app.core.programs.QuickRoutine, es: Boolean): Long =
+        startWorkout(q.name(es), q.items.map { it.toPlan() })
+
+    /** Copies a one-day routine to "My routines" so it can be edited. */
+    suspend fun copyQuick(q: com.gymcat.app.core.programs.QuickRoutine, es: Boolean): Long =
+        saveRoutine(com.gymcat.app.data.db.RoutineEntity(name = q.name(es)), q.items.mapIndexed { i, it ->
+            RoutineItemEntity(routineId = 0, sortOrder = i, exerciseId = it.exerciseId, sets = it.sets, repMin = it.repMin, repMax = it.repMax,
+                targetRpe = it.rpe, restSec = it.restSec, superset = it.superset, holdSec = it.holdSec, minutes = it.minutes)
+        })
 
     suspend fun planFromRoutine(rid: Long): List<PlanItem> = dao.routineItems(rid).map { it.toPlan() }
 
@@ -242,6 +253,7 @@ class Repository(
             dao.deactivatePrograms()
             dao.upsertProgram(if (resume) old!!.copy(active = true, lastSkip = today()) else ProgramStateEntity(programId, 0, true, today(), today()))
             // First time with ladders: start on a step that fits your level (never changes a step you already have).
+            // "First pull-up" always begins at step 1: that is the point of that plan.
             Plans12.keyOf(programId)?.takeIf { it.equipment == com.gymcat.app.core.model.EquipmentAccess.BODYWEIGHT }?.let { k ->
                 val have = dao.laddersNow().map { it.ladderId }.toSet()
                 Plans12.ladderStart(k.level).filterKeys { it !in have }.forEach { (id, step) -> dao.upsertLadder(LadderEntity(id, step)) }

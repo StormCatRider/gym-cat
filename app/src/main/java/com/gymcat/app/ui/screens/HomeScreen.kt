@@ -222,6 +222,7 @@ fun AddSheet(vm: MainViewModel, nav: NavHostController, onClose: () -> Unit) {
                 if (program != null) item {
                     SheetRow("📅", stringResource(R.string.start_program_day)) { vm.startProgramDay { go("workout") } }
                 }
+                item { SheetRow("⚡", stringResource(R.string.quick_routines)) { go("quick") } }
                 items(routines.size) { i ->
                     val r = routines[i]
                     SheetRow("📋", r.name) { vm.startRoutine(r.id) { go("workout") } }

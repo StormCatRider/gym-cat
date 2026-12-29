@@ -1,4 +1,4 @@
-# Gym Cat 🐱🏋️ — v1.1.0
+# Gym Cat 🐱🏋️ — v1.2.0
 
 Android workout tracker and companion to **Gym & Ñam**. Kotlin + Jetpack Compose, with the same tech stack and versions as Gym & Ñam. English and Spanish (it follows the phone's language).
 
@@ -8,13 +8,15 @@ Android workout tracker and companion to **Gym & Ñam**. Kotlin + Jetpack Compos
 3. Wait for sync, then **Run ▶** on a phone with Android 10 or newer.
 4. If it shows errors, copy the first red error lines and send them to me.
 
-> ⚠️ **1.1.0 has not been built in Android Studio yet** (1.0.7 builds and runs). Here, the code that changed passed the Kotlin compiler against stand-ins for Android, plus the checks in `tools/`. The first real build is yours.
+> ⚠️ **1.2.0 has not been built in Android Studio yet** (1.0.7 builds and runs). Here, the code that changed passed the Kotlin compiler against stand-ins for Android, plus the checks in `tools/`. The first real build is yours.
 
 ## What's inside
 - **Workouts:** free logging plus routines and programs; big set cards with − / +; prefill from last time; RPE suggestion; set types; RPE; notes; supersets; swap, skip and reorder exercises; automatic and manual rest timer; plate calculator (lb, or kg in Settings); Epley and Brzycki 1RM; automatic warm-ups; deload suggestion; missed-day prompt.
 - **Library:** 304 exercises (176 strength, 72 calisthenics, 18 cardio, 30 stretches), each with muscles, equipment, an original how-to and common mistakes. You can add your own or copy and edit a built-in one. Favorites, search and filters.
 - **12-week plans:** 24 plans for women and men, by goal (strength, muscle, fat loss, fitness) and equipment (gym, dumbbells, body weight), with 3, 4 or 5 days a week by level. Week progress, full plan, filters and a final summary.
-- **How-to drawings:** 93 exercises with a two-step moving drawing.
+- **Special plans:** 12 more plans of 12 weeks with one aim (glutes, V-shape, core, first pull-up, run 5K, kettlebell, bands, mobility…).
+- **Quick routines:** 14 one-day routines, ready to start or copy.
+- **How-to drawings:** 293 of 304 exercises have a picture; most of them move between start and end.
 - **Simple programs:** beginner full body, dumbbell full body (home), calisthenics ladders, and cardio + stretch. Plus 7 skill ladders (push-up, pull-up, squat → pistol, core, handstand, dip, muscle-up) where the app suggests the next step and you confirm.
 - **Cardio:** manual entry, timer, interval timer with beeps and voice cues, and GPS runs (offline route line and mile splits). Also guided stretching, and classes and sports.
 - **Progress:** calendar, workouts per week, per-exercise 1RM chart, sets per muscle, weekly volume, body weight from Health Connect, records, 31 badges, and the full history.
@@ -32,6 +34,6 @@ No internet permission, no accounts, no analytics, no ads, and `allowBackup=fals
 - `docs/ASSETS_GUIDE.md`: exact file names for your cat images and meows.
 - `docs/PROJECT_MEMORY.md`: project memory (in Spanish): decisions, architecture, formulas, version history, build errors and their causes, lessons learned, and open items.
 - `docs/PLANS_12_WEEKS.md`: how the 12-week plans are built, formulas and sources (in Spanish).
-- `docs/DRAWINGS_LICENSE.md`: license of the line drawings (CC BY-SA 4.0).
+- `docs/DRAWINGS_LICENSE.md`: where the pictures come from and their licenses.
 - `THIRD_PARTY_NOTICES.md`: sources and licenses.
 - `CHANGELOG.md`.
